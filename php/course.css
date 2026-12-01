@@ -132,3 +132,42 @@ input[type="radio"], input[type="checkbox"] { accent-color: var(--accent); }
 @media (max-width: 360px) {
     .stages.levels { display: flex; flex-wrap: wrap; }
 }
+
+.start-panel h2 { margin-top: 0; }
+.start-panel p { max-width: 76ch; }
+.start-panel .actions { margin-bottom: 0; }
+.start-comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.start-comparison > div {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #142030;
+    padding: 14px;
+}
+.start-comparison h3 { margin: 0 0 8px; }
+.start-comparison p { margin-bottom: 0; }
+.practice-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; margin: 20px 0; }
+.practice-card {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 15px;
+    background: #142030;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--text);
+}
+.practice-card:hover { border-color: var(--accent); }
+.practice-card span { font-size: 13px; color: var(--muted); }
+.practice-table { margin: 18px 0; }
+.practice-table caption { color: var(--accent); text-align: left; font-weight: 650; padding-bottom: 7px; }
+.practice-table th { background: #162335; }
+.practice-solution { margin-top: 18px; border: 1px solid var(--line); background: #142030; border-radius: 9px; padding: 12px 14px; }
+.practice-solution summary { color: var(--accent); font-weight: 650; cursor: pointer; }
+.reading .note { border-left: 3px solid var(--accent); border-radius: 5px; background: #142a33; padding: 10px 12px; }
+@media (max-width: 820px) {
+    .start-comparison { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 500px) {
+    .practice-grid { grid-template-columns: minmax(0, 1fr); }
+}

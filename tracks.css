@@ -25,3 +25,17 @@
     outline: 2px solid var(--accent, #6fe4bc);
     outline-offset: 2px;
 }
+
+.cr-php-entry {
+    display: inline-flex;
+    margin: 5px 0 5px 8px;
+    padding: 9px 13px;
+    border: 1px solid var(--accent, #6fe4bc);
+    border-radius: 9px;
+    color: var(--accent, #6fe4bc);
+    background: var(--panel2, #172334);
+    font-weight: 700;
+    text-decoration: none;
+}
+.cr-php-entry:hover { background: var(--bg, #0b1019); }
+.cr-php-entry:focus-visible { outline: 2px solid var(--accent, #6fe4bc); outline-offset: 3px; }

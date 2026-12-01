@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="../tracks.css">
     <link rel="stylesheet" href="course.css">
     <script defer src="lesson-data.js"></script>
+    <script defer src="practice-data.js"></script>
     <script defer src="course.js"></script>
 </head>
 <body>
@@ -26,6 +27,8 @@
                 <nav aria-label="Plan kursu PHP" id="course-navigation">
                     <h2>Mapa kursu PHP</h2>
                     <div class="utility-links">
+                        <a href="#start">Start PHP</a>
+                        <a href="#przyklady">Przykłady INF.03</a>
                         <a href="#postepy">Moje postępy</a>
                         <a href="#materialy">Materiały</a>
                     </div>
@@ -38,7 +41,7 @@
                 <div>
                     <p class="eyebrow">CZĘŚĆ 2 · INF.03</p>
                     <h1 id="course-title">PHP i MySQL</h1>
-                    <p>Po JavaScripcie przejdź na stronę serwera. Zacznij od pierwszego skryptu, a skończ na aplikacji z formularzem i bazą danych.</p>
+                    <p>Od pierwszego skryptu do aplikacji z formularzem i bazą danych.</p>
                 </div>
                 <a class="course-stat" href="#postepy" aria-label="Zobacz swoje postępy">
                     <strong id="completed-count">0 / 16</strong>
@@ -49,5 +52,45 @@
             <noscript>Włącz JavaScript w przeglądarce, aby wyświetlić lekcje, quizy i postępy.</noscript>
         </main>
     </div>
+    <template id="course-start">
+        <section class="lesson-path start-panel" aria-labelledby="view-heading">
+            <h2 id="view-heading" tabindex="-1">Przejście z JavaScriptu do PHP</h2>
+            <p>Przeglądarka wysyła żądanie. PHP uruchamia się na serwerze i może pobrać rekordy z bazy. Przeglądarka otrzymuje wynik, na przykład gotową tabelę HTML, a JavaScript może ją później zmienić.</p>
+            <div class="actions">
+                <a class="action primary" href="#lekcja-1/teoria">Rozpocznij lekcję 1</a>
+                <a class="action" href="#lekcja-11/teoria">Przejdź do połączenia z bazą</a>
+                <a class="action" href="#przyklady">Otwórz przykłady INF.03</a>
+            </div>
+        </section>
+        <section class="panel" aria-labelledby="start-example">
+            <h2 id="start-example">Ten sam efekt, dwa miejsca wykonania</h2>
+            <div class="start-comparison">
+                <div class="reading">
+                    <h3>JavaScript w przeglądarce</h3>
+                    <pre><code>&lt;p id="wynik"&gt;&lt;/p&gt;
+&lt;script&gt;
+document.getElementById('wynik').textContent = 'Witaj w pracowni';
+&lt;/script&gt;</code></pre>
+                    <p>Przeglądarka tworzy pusty akapit. JavaScript uzupełnia go po wczytaniu skryptu.</p>
+                </div>
+                <div class="reading">
+                    <h3>PHP na serwerze</h3>
+                    <pre><code>&lt;?php
+echo '&lt;p&gt;Witaj w pracowni&lt;/p&gt;';</code></pre>
+                    <p>Apache uruchamia PHP. W odpowiedzi przeglądarka dostaje już akapit z tekstem.</p>
+                </div>
+            </div>
+            <div class="reading">
+                <h3>Przygotuj stanowisko</h3>
+                <ol>
+                    <li>W XAMPP uruchom <strong>Apache</strong>.</li>
+                    <li>Zapisz przykład PHP jako <code>start.php</code> w folderze <code>htdocs/php-inf03</code>.</li>
+                    <li>Wejdź na <code>http://localhost/php-inf03/start.php</code>. Adres <code>localhost</code> kieruje żądanie do lokalnego serwera.</li>
+                    <li>Od lekcji 11 uruchom też moduł <strong>MySQL</strong>. Bazę zaimportujesz przez <code>http://localhost/phpmyadmin/</code>.</li>
+                </ol>
+                <p>Teorię, quizy i edytor otworzysz na stronie kursu. Skrypty PHP i zapytania do lokalnej bazy uruchomisz w XAMPP.</p>
+            </div>
+        </section>
+    </template>
 </body>
 </html>

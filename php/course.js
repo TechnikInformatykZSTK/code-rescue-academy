@@ -3,6 +3,13 @@
 
     const groups = globalThis.PhpCourse;
     const lessons = groups.flatMap(group => group.lessons);
+    const practice = globalThis.PhpPractice;
+    const pageTitles = {
+        start: 'Start PHP',
+        przyklady: 'Przykłady INF.03',
+        postepy: 'Postępy PHP',
+        materialy: 'Materiały PHP'
+    };
     const stages = [
         ['teoria', 'Kurs i teoria'],
         ['laboratorium', 'Laboratorium'],
@@ -106,9 +113,11 @@
 
     function route() {
         const hash = location.hash.slice(1);
-        if (hash === 'postepy' || hash === 'materialy') return {page:hash};
+        const [page, exampleId] = hash.split('/');
+        if (Object.hasOwn(pageTitles, page)) return {page, exampleId};
         const match = hash.match(/^lekcja-(\d{1,2})(?:\/(teoria|laboratorium|quiz|misje)(?:\/([1-3]))?)?$/);
-        const lesson = lessons[Number(match?.[1]) - 1] ?? lessons[0];
+        const lesson = lessons[Number(match?.[1]) - 1];
+        if (!lesson) return {page:'start'};
         const stage = match?.[2] ?? 'teoria';
         const level = Number(match?.[3] ?? '1') - 1;
         return {lesson, stage, level};
@@ -136,11 +145,14 @@
             }
         }
         previousLesson = current.lesson?.id;
-        if (current.page === 'postepy') showProgress();
+        if (current.page === 'start') {
+            view.replaceChildren(document.getElementById('course-start').content.cloneNode(true));
+        } else if (current.page === 'przyklady') showPractice(current.exampleId);
+        else if (current.page === 'postepy') showProgress();
         else if (current.page === 'materialy') showMaterials();
         else showLesson(current);
-        document.title = current.lesson ? 'PHP · ' + current.lesson.title + ' | CODE RESCUE Academy' :
-            (current.page === 'postepy' ? 'Postępy PHP' : 'Materiały PHP') + ' | CODE RESCUE Academy';
+        document.title = (current.lesson ? 'PHP · ' + current.lesson.title : pageTitles[current.page]) +
+            ' | CODE RESCUE Academy';
         updateCount();
         if (focus) setFocus(true);
     }
@@ -156,7 +168,8 @@
         const panelTitle = stages.find(step => step[0] === stage)[1];
         const index = stages.findIndex(step => step[0] === stage);
         const next = index < 3 ? '<a class="action" href="' + to(id, stages[index + 1][0]) + '">Dalej · ' + stages[index + 1][1] + '</a>' : '';
-        const previousLesson = id > 1 ? '<a class="action" href="' + to(id - 1) + '">← Poprzednia lekcja</a>' : '';
+        const previousLesson = id > 1 ? '<a class="action" href="' + to(id - 1) + '">← Poprzednia lekcja</a>' :
+            '<a class="action" href="#start">← Start PHP</a>';
         const nextLesson = id < lessons.length ? '<a class="action primary" href="' + to(id + 1) + '">Następna lekcja →</a>' :
             '<a class="action primary" href="#postepy">Zobacz postępy</a>';
 
@@ -354,12 +367,58 @@
         });
     }
 
+    function renderTable({caption, headings, rows}) {
+        return '<div class="table-wrap practice-table"><table><caption>' + escape(caption) +
+            '</caption><thead><tr>' + headings.map(label => '<th scope="col">' + escape(label) + '</th>').join('') +
+            '</tr></thead><tbody>' + rows.map(row => '<tr>' +
+                row.map(cell => '<td>' + escape(cell) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
+    }
+
+    function showPractice(exampleId) {
+        const selected = practice.find(example => example.id === exampleId);
+        const cards = '<div class="practice-grid">' + practice.map(example =>
+            '<a class="practice-card" href="#przyklady/' + example.id + '"><strong>' + escape(example.title) +
+            '</strong><span>' + escape(example.concepts) + '</span></a>').join('') + '</div>';
+        const archive = '<a class="action" href="Przyklady_PHP_INF03.zip" download>Pobierz pliki przykładów (ZIP)</a>';
+        if (!selected) {
+            view.innerHTML = '<section class="panel" aria-labelledby="view-heading">' + heading('Przykłady INF.03') +
+                '<p>Cztery autorskie zadania w stylu części praktycznej. Zacznij od polecenia, a po próbie porównaj swoją pracę z oczekiwanym wynikiem i rozwiązaniem.</p>' +
+                '<p class="muted">Każdy przykład korzysta z bazy <code>pracownia_php</code> i pliku <code>polaczenie.php</code> z lekcji 11. Paczkę rozpakuj w <code>htdocs</code> i uruchamiaj przez <code>localhost</code>.</p>' +
+                cards + '<div class="actions">' + archive +
+                '<a class="action" href="' + to(16, 'laboratorium') + '">Pełny arkusz „Szkolna wypożyczalnia”</a></div></section>';
+            return;
+        }
+
+        const tests = selected.tests ? renderTable({
+            caption:'Próby do samodzielnego sprawdzenia',
+            headings:['Dane lub czynność', 'Oczekiwany wynik'],
+            rows:selected.tests
+        }) : '';
+        const steps = '<ol>' + selected.steps.map(([title, detail]) =>
+            '<li><strong>' + escape(title) + '.</strong> ' + escape(detail) + '</li>').join('') + '</ol>';
+        view.innerHTML = '<section class="panel" aria-labelledby="view-heading">' +
+            '<p class="eyebrow">' + escape(selected.concepts) + '</p>' + heading(selected.title) +
+            '<div class="reading"><h3>Polecenie</h3>' +
+            (selected.setup ? '<p class="note">' + escape(selected.setup) + '</p>' : '') +
+            '<ol>' + selected.task.map(task => '<li>' + escape(task) + '</li>').join('') + '</ol>' +
+            (selected.preview ? renderTable(selected.preview) : '') + tests +
+            '<details class="practice-solution"><summary>Rozwiązanie krok po kroku</summary>' + steps +
+            '<h3><code>' + escape(selected.filename) + '</code></h3><pre><code>' + escape(selected.code) + '</code></pre>' +
+            '<button type="button" id="download-example">Pobierz ' + escape(selected.filename) + '</button></details></div>' +
+            '<div class="actions"><a class="action" href="#przyklady">← Wszystkie przykłady</a>' +
+            '<a class="action" href="' + to(selected.lesson) + '">Powtórz teorię z lekcji ' + selected.lesson + '</a>' +
+            archive + '</div></section>';
+        document.getElementById('download-example').addEventListener('click', () =>
+            download(selected.filename, selected.code));
+    }
+
     function showMaterials() {
         view.innerHTML = '<section class="panel" aria-labelledby="view-heading">' + heading('Materiały do pobrania') +
             '<div class="reading"><p>Rozpakuj pliki ucznia i skopiuj wybrany projekt do folderu <code>htdocs</code>.</p>' +
             '<ul><li><strong>Ćwiczenia</strong> · pierwsze skrypty PHP, plik do debugowania i baza <code>pracownia_php.sql</code>.</li>' +
             '<li><strong>Arkusz „Szkolna wypożyczalnia”</strong> · makieta, CSS, plik kwerend i baza <code>wypozyczalnia.sql</code>.</li></ul></div>' +
             '<div class="actions"><a class="action primary" href="Pliki_ucznia_PHP_INF03.zip" download>Pobierz pliki ucznia (ZIP)</a>' +
+            '<a class="action" href="Przyklady_PHP_INF03.zip" download>Pobierz przykłady INF.03 (ZIP)</a>' +
             '<a class="action" href="' + to(16, 'laboratorium') + '">Otwórz arkusz</a></div></section>';
     }
 

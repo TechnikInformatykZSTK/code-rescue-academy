@@ -3,7 +3,7 @@
 Interaktywny kurs JavaScript oraz PHP i MySQL przygotowujący do kwalifikacji **INF.03**.
 
 - **JavaScript:** 34 lekcje, laboratoria, misje, tryb „Napraw kod”, mapa kompetencji i autorski próbny egzamin praktyczny.
-- **PHP i MySQL:** 16 lekcji, quizy, misje na trzech poziomach i arkusz „Szkolna wypożyczalnia”.
+- **PHP i MySQL:** 16 lekcji, quizy, misje na trzech poziomach, cztery zadania treningowe z rozwiązaniami i arkusz „Szkolna wypożyczalnia”.
 
 ## Uruchomienie
 
