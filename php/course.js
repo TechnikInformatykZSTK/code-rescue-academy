@@ -1,0 +1,381 @@
+(() => {
+    'use strict';
+
+    const groups = globalThis.PhpCourse;
+    const lessons = groups.flatMap(group => group.lessons);
+    const stages = [
+        ['teoria', 'Kurs i teoria'],
+        ['laboratorium', 'Laboratorium'],
+        ['quiz', 'Sprawdź wiedzę'],
+        ['misje', 'Misje programistyczne']
+    ];
+    const storeKey = 'code_rescue_academy_php_v1';
+    const format = 'CODE_RESCUE_PHP_v1';
+    const levelNames = ['Podstawowy', 'Średni', 'Trudny'];
+    const view = document.getElementById('view');
+    const navigation = document.getElementById('course-navigation');
+    const mobileNavigation = document.getElementById('navigation');
+    const mobile = matchMedia('(max-width: 690px)');
+    let records = {};
+    let canSave = true;
+    let previousLesson;
+    const escape = value => String(value).replace(/[&<>"']/g, symbol => ({
+        '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+    })[symbol]);
+    const to = (id, stage = 'teoria') => '#lekcja-' + id + '/' + stage;
+    const record = id => records[id] ??= {levels:[], drafts:{}};
+    const missionCount = data => data.levels.filter(Boolean).length;
+    const isComplete = (id, data) => Boolean(data.theory && data.lab && data.quiz && missionCount(data) >= (id === 16 ? 3 : 1));
+
+    function decode(value) {
+        if (!value || value.format !== format || !value.lessons ||
+            typeof value.lessons !== 'object' || Array.isArray(value.lessons)) {
+            throw new Error('Wybierz plik postępów wyeksportowany z modułu PHP.');
+        }
+        const result = {};
+        for (const [key, source] of Object.entries(value.lessons)) {
+            const lesson = lessons[Number(key) - 1];
+            if (!lesson || String(lesson.id) !== key || !source || typeof source !== 'object') continue;
+            const drafts = {};
+            for (const [fileKey, code] of Object.entries(source.drafts ?? {})) {
+                const [area, name] = fileKey.split(':');
+                const options = area === 'lab' ? lesson.examples : lesson.missions[Number(area)]?.files;
+                if (typeof code === 'string' && code.length <= 250000 && options?.some(file => file.name === name)) {
+                    drafts[fileKey] = code;
+                }
+            }
+            result[key] = {
+                theory:source.theory === true,
+                lab:source.lab === true,
+                quiz:source.quiz === true,
+                levels:levelNames.map((_, i) => source.levels?.[i] === true),
+                drafts
+            };
+        }
+        return result;
+    }
+
+    try {
+        const saved = localStorage.getItem(storeKey);
+        if (saved) records = decode(JSON.parse(saved));
+    } catch {
+        canSave = false;
+    }
+
+    function save() {
+        try {
+            localStorage.setItem(storeKey, JSON.stringify({format, lessons:records}));
+            canSave = true;
+        } catch {
+            canSave = false;
+        }
+        updateCount();
+        return canSave;
+    }
+
+    function updateCount() {
+        const completed = lessons.filter(({id}) => records[id] && isComplete(id, records[id])).length;
+        document.getElementById('completed-count').textContent = completed + ' / ' + lessons.length;
+        for (const link of navigation.querySelectorAll('[data-lesson]')) {
+            const id = Number(link.dataset.lesson);
+            link.querySelector('.number-status').textContent = records[id] && isComplete(id, records[id]) ? '✓' : String(id).padStart(2, '0');
+        }
+        for (const [index, group] of groups.entries()) {
+            const total = group.lessons.filter(({id}) => records[id] && isComplete(id, records[id])).length;
+            document.getElementById('group-count-' + index).textContent = total + '/' + group.lessons.length;
+        }
+    }
+
+    function download(name, content, type = 'text/plain;charset=utf-8') {
+        const object = URL.createObjectURL(new Blob([content], {type}));
+        const link = document.createElement('a');
+        link.href = object;
+        link.download = name;
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(object), 2000);
+    }
+
+    document.getElementById('groups').innerHTML = groups.map((group, index) =>
+        '<details class="course-group"><summary>' + escape(group.name) + ' <small id="group-count-' + index + '"></small></summary>' +
+        group.lessons.map(lesson => '<a class="lesson-link" data-lesson="' + lesson.id +
+            '" href="' + to(lesson.id) + '"><span class="lesson-num number-status"></span> ' +
+            escape(lesson.title) + '</a>').join('') + '</details>'
+    ).join('');
+
+    function route() {
+        const hash = location.hash.slice(1);
+        if (hash === 'postepy' || hash === 'materialy') return {page:hash};
+        const match = hash.match(/^lekcja-(\d{1,2})(?:\/(teoria|laboratorium|quiz|misje)(?:\/([1-3]))?)?$/);
+        const lesson = lessons[Number(match?.[1]) - 1] ?? lessons[0];
+        const stage = match?.[2] ?? 'teoria';
+        const level = Number(match?.[3] ?? '1') - 1;
+        return {lesson, stage, level};
+    }
+
+    function setFocus(scroll) {
+        const heading = view.querySelector('#view-heading');
+        heading.focus({preventScroll:true});
+        if (scroll) heading.scrollIntoView({block:'start'});
+    }
+
+    function render(focus = false) {
+        const current = route();
+        for (const link of navigation.querySelectorAll('a')) {
+            const active = link.dataset.lesson ? Number(link.dataset.lesson) === current.lesson?.id :
+                link.hash === '#' + current.page;
+            if (active) {
+                link.setAttribute('aria-current', 'page');
+                if (current.lesson?.id !== previousLesson) {
+                    const group = link.closest('.course-group');
+                    if (group) group.open = true;
+                }
+            } else {
+                link.removeAttribute('aria-current');
+            }
+        }
+        previousLesson = current.lesson?.id;
+        if (current.page === 'postepy') showProgress();
+        else if (current.page === 'materialy') showMaterials();
+        else showLesson(current);
+        document.title = current.lesson ? 'PHP · ' + current.lesson.title + ' | CODE RESCUE Academy' :
+            (current.page === 'postepy' ? 'Postępy PHP' : 'Materiały PHP') + ' | CODE RESCUE Academy';
+        updateCount();
+        if (focus) setFocus(true);
+    }
+
+    function heading(title) {
+        return '<h2 id="view-heading" tabindex="-1">' + escape(title) + '</h2>';
+    }
+
+    function showLesson({lesson, stage, level}) {
+        const {id, group, title, overview} = lesson;
+        const data = record(id);
+        const stepStatus = [data.theory, data.lab, data.quiz, missionCount(data) >= (id === 16 ? 3 : 1)];
+        const panelTitle = stages.find(step => step[0] === stage)[1];
+        const index = stages.findIndex(step => step[0] === stage);
+        const next = index < 3 ? '<a class="action" href="' + to(id, stages[index + 1][0]) + '">Dalej · ' + stages[index + 1][1] + '</a>' : '';
+        const previousLesson = id > 1 ? '<a class="action" href="' + to(id - 1) + '">← Poprzednia lekcja</a>' : '';
+        const nextLesson = id < lessons.length ? '<a class="action primary" href="' + to(id + 1) + '">Następna lekcja →</a>' :
+            '<a class="action primary" href="#postepy">Zobacz postępy</a>';
+
+        view.innerHTML = '<section class="lesson-path" aria-label="Wybrana lekcja"><p class="eyebrow">' +
+            escape(group.toUpperCase()) + ' · LEKCJA ' + id + ' / ' + lessons.length + '</p><h2>' +
+            escape(title) + '</h2>' + overview + '<nav class="stages" aria-label="Etapy lekcji">' +
+            stages.map(([key, label], i) => '<a href="' + to(id, key) + '"' +
+                (key === stage ? ' aria-current="page"' : '') + '><span aria-hidden="true">' + (stepStatus[i] ? '✓' : i + 1) +
+                '</span>' + label + (stepStatus[i] ? '<span class="sr-only">, ukończono</span>' : '') + '</a>').join('') +
+            '</nav></section><section class="panel" aria-labelledby="view-heading">' + heading(panelTitle) +
+            '<div id="stage-panel"></div></section><nav class="previous-next" aria-label="Poprzednia i następna lekcja">' +
+            '<div>' + previousLesson + '</div>' + nextLesson + '</nav>';
+
+        const panel = document.getElementById('stage-panel');
+        if (stage === 'quiz') return showQuiz(lesson, data, panel, next);
+        if (stage === 'misje') return showMission(lesson, data, panel, level);
+        const theory = stage === 'teoria';
+        const key = theory ? 'theory' : 'lab';
+        panel.innerHTML = '<div class="reading">' + lesson[key]
+            .replaceAll('<table>', '<div class="table-wrap"><table>')
+            .replaceAll('</table>', '</table></div>') + '</div>' +
+            (theory ? '' : '<div id="editor-mount"></div>') +
+            '<div class="completion"><label class="check-label"><input id="stage-done" type="checkbox"' +
+            (data[key] ? ' checked' : '') + '>' + (theory ? 'Przeczytałam / przeczytałem teorię' : 'Wykonałam / wykonałem laboratorium w XAMPP') +
+            '</label>' + next + '</div><p class="save-status" id="stage-status" role="status"></p>';
+        if (!theory) mountEditor(lesson.examples, 'lab', data);
+        document.getElementById('stage-done').addEventListener('change', event => {
+            data[key] = event.target.checked;
+            const saved = save();
+            refreshStageIndicators(lesson, data);
+            document.getElementById('stage-status').textContent = saved ? 'Zapisano postęp.' : inMemoryMessage;
+        });
+    }
+
+    function refreshStageIndicators(lesson, data) {
+        const status = [data.theory, data.lab, data.quiz, missionCount(data) >= (lesson.id === 16 ? 3 : 1)];
+        for (const [index, link] of [...view.querySelectorAll('.stages a')].entries()) {
+            link.firstElementChild.textContent = status[index] ? '✓' : String(index + 1);
+            const previous = link.querySelector('.sr-only');
+            if (previous) previous.remove();
+            if (status[index]) link.insertAdjacentHTML('beforeend', '<span class="sr-only">, ukończono</span>');
+        }
+    }
+
+    const inMemoryMessage = 'Przeglądarka nie zapisała zmian. Zachowaj kopię w zakładce Moje postępy.';
+    const xamppNote = 'Zapisz plik w folderze projektu w <code>htdocs</code> i otwórz go przez <code>localhost</code>.';
+
+    function mountEditor(files, area, data) {
+        const mount = document.getElementById('editor-mount');
+        mount.innerHTML = '<section class="editor-wrap" aria-labelledby="editor-title">' +
+            '<h3 id="editor-title">Edytor roboczy</h3><p class="muted">' + xamppNote + '</p>' +
+            (files.length > 1 ? '<p><label for="editor-file">Plik </label><select id="editor-file">' +
+                files.map((file, i) => '<option value="' + i + '">' + escape(file.name) + '</option>').join('') +
+                '</select></p>' : '<p><strong>' + escape(files[0].name) + '</strong></p>') +
+            '<textarea class="editor" id="code" aria-label="Kod wybranego pliku" maxlength="250000" wrap="off" spellcheck="false" autocapitalize="off"></textarea>' +
+            '<div class="actions"><button type="button" class="primary" id="save-file">Pobierz plik</button>' +
+            '<button type="button" id="copy-code">Kopiuj kod</button></div>' +
+            '<p class="save-status" id="editor-status" role="status"></p></section>';
+        const picker = document.getElementById('editor-file');
+        const editor = document.getElementById('code');
+        const status = document.getElementById('editor-status');
+        const current = () => files[Number(picker?.value ?? 0)];
+        const key = () => area + ':' + current().name;
+        const sync = () => {
+            editor.value = data.drafts[key()] ?? current().content;
+            document.getElementById('save-file').textContent = 'Pobierz ' + current().name;
+            status.textContent = canSave ? '' : inMemoryMessage;
+        };
+        picker?.addEventListener('change', sync);
+        editor.addEventListener('input', () => {
+            data.drafts[key()] = editor.value;
+            status.textContent = save() ? 'Zapisano szkic w przeglądarce.' : inMemoryMessage;
+        });
+        document.getElementById('save-file').addEventListener('click', () => download(current().name, editor.value));
+        document.getElementById('copy-code').addEventListener('click', async () => {
+            try {
+                await navigator.clipboard.writeText(editor.value);
+                status.textContent = 'Kod skopiowany.';
+            } catch {
+                editor.select();
+                status.textContent = 'Kod zaznaczony. Skopiuj go skrótem Ctrl+C.';
+            }
+        });
+        sync();
+    }
+
+    function showQuiz(lesson, data, panel, next) {
+        panel.innerHTML = '<p class="muted">Odpowiedz na oba pytania. Po sprawdzeniu możesz poprawić odpowiedzi.</p>' +
+            (data.quiz ? '<p>Quiz zaliczony wcześniej.</p>' : '') +
+            '<form class="quiz">' + lesson.quiz.map((item, index) =>
+                '<fieldset><legend>' + (index + 1) + '. ' + item.prompt + '</legend>' +
+                item.options.map((option, value) => '<label class="option"><input required type="radio" name="q' + index +
+                    '" value="' + value + '"><span>' + option + '</span></label>').join('') +
+                '<p class="feedback" id="quiz-feedback-' + index + '"></p></fieldset>').join('') +
+            '<div class="actions"><button type="submit" class="primary">Sprawdź odpowiedzi</button>' +
+            next + '</div><p class="feedback" id="quiz-score" role="status"></p></form>';
+
+        panel.querySelector('form').addEventListener('submit', event => {
+            event.preventDefault();
+            const answers = new FormData(event.currentTarget);
+            let score = 0;
+            for (const [index, item] of lesson.quiz.entries()) {
+                const correct = Number(answers.get('q' + index)) === item.answer;
+                if (correct) score++;
+                const feedback = document.getElementById('quiz-feedback-' + index);
+                feedback.dataset.kind = correct ? 'ok' : 'error';
+                feedback.textContent = correct ? 'Poprawna odpowiedź.' : 'Sprawdź ten fragment w teorii i spróbuj ponownie.';
+            }
+            const passed = score === lesson.quiz.length;
+            const result = document.getElementById('quiz-score');
+            result.dataset.kind = passed ? 'ok' : 'error';
+            result.textContent = 'Wynik ' + score + '/' + lesson.quiz.length + (passed ? ' · quiz zaliczony.' : ' · spróbuj ponownie.');
+            if (passed) {
+                data.quiz = true;
+                if (!save()) result.textContent += ' ' + inMemoryMessage;
+                refreshStageIndicators(lesson, data);
+            }
+        });
+    }
+
+    function showMission(lesson, data, panel, level) {
+        const mission = lesson.missions[level];
+        panel.innerHTML = '<p class="muted">' + (lesson.id === 16 ?
+            'Wykonaj trzy etapy arkusza „Szkolna wypożyczalnia”. Pełne polecenie znajdziesz w Laboratorium.' :
+            'Wybierz poziom i porównaj działanie swojego skryptu z wynikiem opisanym w poleceniu.') + '</p>' +
+            '<nav class="stages levels" aria-label="Poziom misji">' +
+            lesson.missions.map((entry, index) => '<a href="' + to(lesson.id, 'misje/' + (index + 1)) +
+                '"' + (index === level ? ' aria-current="page"' : '') + '>' + escape(entry.label) +
+                (data.levels[index] ? '<span aria-label="Sprawdzono">✓</span>' : '') + '</a>').join('') +
+            '</nav><p class="mission-brief">' + mission.brief + '</p><div id="editor-mount"></div>' +
+            '<div class="completion"><label class="check-label"><input id="mission-done" type="checkbox"' +
+            (data.levels[level] ? ' checked' : '') + '>Sprawdziłam / sprawdziłem wynik w XAMPP</label></div>' +
+            '<p class="save-status" id="mission-status" role="status"></p>';
+        mountEditor(mission.files, String(level), data);
+        document.getElementById('mission-done').addEventListener('change', event => {
+            data.levels[level] = event.target.checked;
+            const saved = save();
+            refreshStageIndicators(lesson, data);
+            const current = panel.querySelector('.levels [aria-current]');
+            const icon = current.querySelector('span');
+            if (icon) icon.remove();
+            if (event.target.checked) current.insertAdjacentHTML('beforeend', '<span aria-label="Sprawdzono">✓</span>');
+            document.getElementById('mission-status').textContent = saved ? 'Zapisano samoocenę.' : inMemoryMessage;
+        });
+    }
+
+    function showProgress() {
+        const markup = groups.map(group => '<h3>' + escape(group.name) + '</h3><ul class="progress-list">' +
+            group.lessons.map(({id, title}) => {
+                const data = record(id);
+                const status = isComplete(id, data) ? 'Ukończona' :
+                    (data.theory ? '✓ Teoria' : 'Teoria') + ' · ' + (data.lab ? '✓ Lab' : 'Lab') + ' · ' +
+                    (data.quiz ? '✓ Quiz' : 'Quiz') + ' · Misje ' + missionCount(data) + '/3';
+                return '<li><a href="' + to(id) + '">' + id + '. ' + escape(title) + '</a><span>' + status + '</span></li>';
+            }).join('') + '</ul>').join('');
+        view.innerHTML = '<section class="panel" aria-labelledby="view-heading">' + heading('Moje postępy') +
+            '<p>Lekcję kończysz po przejściu teorii i laboratorium, zaliczeniu quizu i sprawdzeniu wybranej misji. W arkuszu końcowym wykonaj trzy etapy.</p>' +
+            '<p class="muted">Postępy i szkice PHP zapisują się na tym urządzeniu. Eksport pozwala przenieść je na inny komputer.</p>' +
+            '<div class="actions"><button class="primary" type="button" id="export">Eksportuj postępy PHP</button>' +
+            '<button type="button" id="import-button">Importuj postępy PHP</button>' +
+            '<input type="file" id="import" accept=".json,application/json" hidden></div><p class="feedback" id="transfer-status" role="status"></p>' +
+            markup + '</section>';
+        const input = document.getElementById('import');
+        document.getElementById('export').addEventListener('click', () =>
+            download('CODE_RESCUE_Postepy_PHP.json', JSON.stringify({format, lessons:records}, null, 2), 'application/json'));
+        document.getElementById('import-button').addEventListener('click', () => input.click());
+        input.addEventListener('change', async () => {
+            const file = input.files[0];
+            if (!file) return;
+            try {
+                if (file.size > 32_000_000) throw new Error('Plik jest za duży.');
+                const incoming = decode(JSON.parse(await file.text()));
+                for (const [key, data] of Object.entries(incoming)) {
+                    const current = record(key);
+                    current.theory ||= data.theory;
+                    current.lab ||= data.lab;
+                    current.quiz ||= data.quiz;
+                    current.levels = levelNames.map((_, i) => Boolean(current.levels[i] || data.levels[i]));
+                    current.drafts = {...data.drafts, ...current.drafts};
+                }
+                const saved = save();
+                if (route().page !== 'postepy') return;
+                showProgress();
+                document.getElementById('import-button').focus();
+                document.getElementById('transfer-status').textContent = saved ?
+                    'Połączono zaimportowane postępy z bieżącymi. Zachowano bieżące szkice.' : inMemoryMessage;
+            } catch (error) {
+                const status = document.getElementById('transfer-status');
+                if (!status) return;
+                status.dataset.kind = 'error';
+                status.textContent = error instanceof SyntaxError ? 'Nie udało się odczytać pliku JSON.' : error.message;
+            } finally {
+                input.value = '';
+            }
+        });
+    }
+
+    function showMaterials() {
+        view.innerHTML = '<section class="panel" aria-labelledby="view-heading">' + heading('Materiały do pobrania') +
+            '<div class="reading"><p>Rozpakuj pliki ucznia i skopiuj wybrany projekt do folderu <code>htdocs</code>.</p>' +
+            '<ul><li><strong>Ćwiczenia</strong> · pierwsze skrypty PHP, plik do debugowania i baza <code>pracownia_php.sql</code>.</li>' +
+            '<li><strong>Arkusz „Szkolna wypożyczalnia”</strong> · makieta, CSS, plik kwerend i baza <code>wypozyczalnia.sql</code>.</li></ul></div>' +
+            '<div class="actions"><a class="action primary" href="Pliki_ucznia_PHP_INF03.zip" download>Pobierz pliki ucznia (ZIP)</a>' +
+            '<a class="action" href="' + to(16, 'laboratorium') + '">Otwórz arkusz</a></div></section>';
+    }
+
+    const syncMobileNavigation = () => { mobileNavigation.open = !mobile.matches; };
+    syncMobileNavigation();
+    mobile.addEventListener('change', syncMobileNavigation);
+    navigation.addEventListener('click', event => {
+        const link = event.target.closest('a');
+        if (!link) return;
+        if (mobile.matches) mobileNavigation.open = false;
+        if (link.hash === location.hash) setFocus(true);
+    });
+    document.querySelector('.skip').addEventListener('click', event => {
+        event.preventDefault();
+        setFocus(true);
+    });
+    window.addEventListener('hashchange', () => render(true));
+    render();
+})();
