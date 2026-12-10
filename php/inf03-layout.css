@@ -89,3 +89,15 @@
 #inf-quiz legend { color:var(--text); font-weight:700; padding-right:8px; max-width:100%; overflow-wrap:anywhere; }
 .inf-question-feedback { border-left:3px solid var(--gold); padding-left:9px; margin:4px 0 0; }
 .inf-question-feedback[data-correct=true] { border-left-color:var(--accent); }
+
+.inf-breakdown { margin-top:20px; }
+.inf-line-guide,.inf-quote-list { padding-left:25px; }
+.inf-line-guide li,.inf-quote-list li { margin-block:12px; }
+.inf-line-guide li > code { display:inline-block; padding:4px 7px; }
+.inf-line-guide p,.inf-quote-output { margin:5px 0 0; }
+.inf-quotes { border-top:1px solid var(--line); padding-top:18px; scroll-margin-block-start:14px; }
+.inf-quotes h4 { margin:0 0 8px; font-size:17px; }
+.inf-quote-list li { padding:10px 12px; border:1px solid var(--line); border-radius:8px; background:var(--panel2); }
+.inf-quote-list li > p:last-child { margin-bottom:0; }
+.inf-reveal { margin-top:8px; }
+.inf-primary-jump { margin-top:14px; font-weight:700; }

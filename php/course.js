@@ -142,10 +142,10 @@
 
     function route() {
         const hash = location.hash.slice(1);
-        const [page, exampleId, section] = hash.split('/');
+        const [page, exampleId, section, fragment] = hash.split('/');
         if (page==='kurs') {
             const unit=infUI.find(exampleId);
-            return unit ? {page,unit,stage:infUI.stages.some(([key])=>key===section)?section:'teoria'} : {page:'start'};
+            return unit ? {page,unit,stage:infUI.stages.some(([key])=>key===section)?section:'teoria', fragment} : {page:'start'};
         }
         if (page==='podrecznik' && !['lista','wyswietlanie','echo'].includes(exampleId)) {
             const unit=infUI.find(infUI.fromBook(exampleId));
@@ -201,7 +201,12 @@
             ' | CODE RESCUE Academy';
         decorateCode(view);
         updateCount();
-        if (focus) setFocus(true);
+        const focusQuotes = current.unit?.slug === 'pierwszy-skrypt' && current.stage === 'teoria' && current.fragment === 'cudzyslowy';
+        if (focusQuotes) {
+            const topic = document.getElementById('cudzyslowy');
+            topic.focus({preventScroll:true});
+            topic.scrollIntoView({block:'start'});
+        } else if (focus) setFocus(true);
     }
 
     function heading(title) {

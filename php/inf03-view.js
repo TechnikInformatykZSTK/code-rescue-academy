@@ -47,7 +47,7 @@ globalThis.PhpInfView = ({view, navigation, book, lessons, bookState, bookStore,
             url:book.url+'lekcja-8-formularze-w-php',files:['08-walidacja.php'],snippets:[{name:'08-walidacja.php',content:validatorCode}]
         },
         require:{
-            why:'require uruchamia zawartość pliku połączenia. Jeśli ten zapisuje $conn, dalszy kod może go użyć tak, jakby połączenie otwarto w tym samym skrypcie.',
+            why:'require uruchamia zawartość pliku połączenia. Jeśli ten zapisuje $db, dalszy kod może go użyć tak, jakby połączenie otwarto w tym samym skrypcie.',
             goal:'Porównaj samodzielny skrypt z wersją korzystającą z osobnego pliku.',
             task:'Pobierz trzy pliki i umieść je w jednym folderze w htdocs. Zaimportuj pracownia_php.sql z paczki ucznia i uruchom liczba_bez_require.php oraz liczba_z_require.php.',
             result:'Obie strony pokazują taką samą liczbę warsztatów.',
@@ -59,7 +59,7 @@ globalThis.PhpInfView = ({view, navigation, book, lessons, bookState, bookStore,
     function sourceFor(u) {
         if(custom[u.source])return custom[u.source];
         const c=book.chapters.find(ch=>ch.slug===u.source);
-        const files=u.slug==='lista-tabela'?[...c.files,'09-lista.php']:c.files;
+        const files=u.slug==='lista-tabela'?[...c.files,'09-lista.php']:u.slug==='pierwszy-skrypt'?[...c.files,'cudzyslowy.php']:c.files;
         return {...c,files,snippets:files.map(path=>({name:path.split('/').pop(),content:globalThis.PhpBookFiles[path]}))};
     }
     function merge(data,keep=true){
@@ -182,17 +182,40 @@ globalThis.PhpInfView = ({view, navigation, book, lessons, bookState, bookStore,
         polaczenie:'Baza w paczce nazywa się sklep_gitbook_inf03, żeby nie nadpisać Twojej bazy sklep. Blok try/catch zamienia błąd połączenia na krótki komunikat.',
         modyfikacja:'Ćwiczenie używa ustalonego rekordu 900. Do formularza z tekstem użytkownika stosuj parametry zapytania, a nie sklejanie danych z tekstem SQL.'
     };
-    function shortCode(u,s){
-        const last=(str,needle)=>str.slice(str.indexOf(needle));
-        const first=s.snippets[0];
-        let value=first.content.trim();
-        if(u.slug==='select'||u.slug==='modyfikacja'||u.slug==='lista-tabela')value=last(value,u.slug==='lista-tabela'?'$wynik':u.slug==='modyfikacja'?'$usunProbe':'$sql');
-        if(u.slug==='szczegoly')value=s.snippets[1].content.trim();
-        if(u.slug==='require')value=s.snippets.find(f=>f.name==='liczba_z_require.php').content.trim();
-        const lines=value.split('\n');
-        return '<pre><code class="language-'+(first.name.endsWith('.html')?'html':'php')+'">'+e(lines.slice(0,14).join('\n'))+
-            '</code></pre>'+(lines.length>14?'<p class="muted">Fragment. Pełny kod znajdziesz w laboratorium.</p>':'');
+    const explain = globalThis.PhpExplain;
+    function guidePanel(u){
+        const guide=explain.lessons[u.slug];
+        const fragments=['select','lista-tabela','modyfikacja','require','szczegoly'];
+        return '<section class="inf-breakdown" aria-labelledby="inf-breakdown-title"><p class="eyebrow">ROZŁÓŻ KOD NA CZĘŚCI</p>'+
+            '<h3 id="inf-breakdown-title">'+e(guide.title)+'</h3>'+
+            (fragments.includes(u.slug)?'<p class="muted">To fragment do czytania. Pełny plik z połączeniem lub drugą częścią przykładu jest w laboratorium.</p>':'')+
+            '<pre><code class="language-'+(['formularze','lista-tabela','szczegoly'].includes(u.slug)?'html':'php')+'">'+e(guide.code)+'</code></pre>'+
+            '<ol class="inf-line-guide">'+guide.rows.map(([piece,description])=>
+                '<li><code>'+e(piece)+'</code><p>'+e(description)+'</p></li>').join('')+'</ol>'+
+            '<p class="inf-exam-tip"><strong>Co dostaniesz:</strong> '+e(guide.expected)+'</p>'+
+            '<details class="full-exercise"><summary>Przewidź wynik i sprawdź się</summary><p>'+e(guide.prompt)+
+            '</p><details class="inf-reveal"><summary>Pokaż odpowiedź i powód</summary><p>'+e(guide.answer)+'</p></details></details></section>';
     }
+    function quotesPanel(){
+        return '<section class="inf-breakdown inf-quotes" id="cudzyslowy" tabindex="-1" aria-labelledby="inf-quotes-title">'+
+            '<p class="eyebrow">ZANIM PRZEJDZIESZ DALEJ</p><h3 id="inf-quotes-title">Cudzysłowy, apostrofy i echo od zera</h3>'+
+            '<p>W każdej próbie zaczynamy od <code>$imie = &apos;Anna&apos;;</code>. W kodzie używaj prostych znaków <code>&apos;</code> i <code>"</code> z klawiatury, nie drukarskich „ ”.</p>'+
+            '<ol class="inf-quote-list">'+explain.quotes.map(([title,snippet,out,reason])=>
+                '<li><h4>'+e(title)+'</h4><pre><code class="language-php">'+e(snippet)+'</code></pre>'+
+                '<p class="inf-quote-output"><strong>Na stronie:</strong> '+e(out)+'</p><p><strong>Dlaczego?</strong> '+e(reason)+'</p></li>').join('')+'</ol>'+
+            '<h4>Ten sam nagłówek w dwóch zapisach</h4><pre><code class="language-html">'+e([
+                '<h1><?php echo $imie; ?></h1>',
+                '<h1><?= $imie ?></h1>'
+            ].join('\n'))+'</code></pre><p>Wybierz jedną z tych linii. Obie dadzą nagłówek Anna. W pierwszej <code>&lt;?php</code> otwiera blok, <code>echo</code> wypisuje wartość, <code>;</code> kończy instrukcję, a <code>?&gt;</code> wraca do HTML. W drugiej <code>&lt;?=</code> zawiera już echo, dlatego nie wpisujesz go drugi raz.</p>'+
+            '<details class="full-exercise"><summary>Najczęstsze problemy z cudzysłowami</summary><ul>'+
+            '<li>Widać napis <code>$imie</code>? Sprawdź, czy zmienna nie jest zamknięta w apostrofach. Użyj podwójnych cudzysłowów albo połącz napis i zmienną kropką.</li>'+
+            '<li>Imię przykleiło się do poprzedniego słowa? Spacja musi być w napisie. Kropka nie dodaje odstępu.</li>'+
+            '<li>PHP zgłasza błąd składni? Sprawdź pary znaków i średnik. Skopiowane drukarskie „ ” zamień na proste znaki z klawiatury.</li></ul></details>'+
+            '<p class="inf-exam-tip"><strong>Na egzaminie:</strong> Najpierw proste echo dla tekstu albo zmiennej. Do krótkiego wstawienia wartości w gotowy HTML użyj <code>&lt;?= … ?&gt;</code>. Warunki, pętle i polecenia SQL zapisuj w zwykłym bloku <code>&lt;?php</code>. Tekst z formularza lub bazy wyświetlaj po zakodowaniu dla kontekstu HTML.</p>'+
+            '<p><a class="action" href="'+to('pierwszy-skrypt','laboratorium')+'">Otwórz laboratorium i wybierz cudzyslowy.php →</a></p>'+
+            '<p>'+external(explain.source,'GitBook ZSTK: Cudzysłowy w PHP')+' · '+external('https://www.php.net/manual/en/language.types.string.php','Dokumentacja PHP: tekst')+'</p></section>';
+    }
+
     function workspace(u,s,stage){
         const lab=stage==='laboratorium';
         const download=u.slug==='require'?'<a class="action" href="Pliki_ucznia_PHP_INF03.zip" download>Pobierz bazę warsztatów (ZIP)</a>':u.slug==='walidacja'?'':pack;
@@ -202,6 +225,7 @@ globalThis.PhpInfView = ({view, navigation, book, lessons, bookState, bookStore,
             (lab?'URUCHOM → ZMIEŃ → SPRAWDŹ':'TERAZ TWOJA KOLEJ')+'</p><h3>'+(lab?'Pierwsza próba':'Polecenie w stylu INF.03')+
             '</h3><p>'+e(lab?s.task:u.mission)+'</p><p>Plik startowy: <code>'+e(s.files[0])+'</code>.'+setup+
             (s.sql?' Najpierw zaimportuj <code>'+e(s.sql)+'</code> w phpMyAdmin.':'')+'</p><p>Otwórz przez <code>localhost</code>.</p>'+ (examples[u.slug]?'<p><a href="'+to(u.slug,'teoria')+'">Porównaj pełne skrypty w teorii →</a></p>':'')+
+            (lab && u.slug==='pierwszy-skrypt'?'<p>Potem wybierz <code>cudzyslowy.php</code>, zmień tylko Anna na swoje imię i porównaj trzy pierwsze wyniki.</p>':'')+
             (lab?'':'<p class="muted">Szkic misji zapisuje się osobno od laboratorium.</p>')+
             '</div><div id="editor-mount"></div></div><aside class="inf-result"><p class="eyebrow">WYNIK I KONTROLA</p><h3>Co ma się pojawić?</h3><p>'+
             e(lab?s.result:u.expected)+'</p><details><summary>Jeśli wynik jest inny</summary><p>Sprawdź adres localhost, folder i nazwę pliku. Przy bazie upewnij się, że MySQL działa i że zaimportowano właściwy plik SQL.</p></details>'+
@@ -223,9 +247,11 @@ globalThis.PhpInfView = ({view, navigation, book, lessons, bookState, bookStore,
             '<a class="action primary" href="'+(after?to(u.slug,after[0]):next?to(next.slug):'#egzamin')+'">'+
             (after?after[2]:next?'Następna lekcja':'Egzamin próbny')+' →</a></div><p class="save-status inf-save" role="status"></p></section>';
         const body=document.getElementById('inf-stage-body');
-        if(stage==='teoria')body.innerHTML='<div class="inf-theory reading"><h3>Co warto zapamiętać</h3>'+definitions(u.terms)+
-            '<p class="inf-exam-tip"><strong>Jak to rozpoznać w arkuszu?</strong> '+e(u.exam)+'</p><h3>Krótki przykład</h3><p>'+e(s.why)+'</p>'+
-            shortCode(u,s)+(u.slug==='szczegoly'?actorFlow():'')+(theoryNotes[u.slug]?'<p>'+e(theoryNotes[u.slug])+'</p>':'')+examplesPanel(u)+extra(u)+'<p>'+external(s.url,'Przeczytaj więcej w GitBooku ZSTK')+'</p></div>';
+        if(stage==='teoria')body.innerHTML='<div class="inf-theory reading">'+
+            (u.slug==='pierwszy-skrypt'?'<p class="inf-primary-jump"><a href="'+to(u.slug,'teoria')+'/cudzyslowy">Przejdź do cudzysłowów, apostrofów i echo ↓</a></p>':'')+
+            '<h3>Co warto zapamiętać</h3>'+definitions(u.terms)+
+            '<p class="inf-exam-tip"><strong>Jak to rozpoznać w arkuszu?</strong> '+e(u.exam)+'</p><p>'+e(s.why)+'</p>'+
+            guidePanel(u)+(u.slug==='pierwszy-skrypt'?quotesPanel():'')+(u.slug==='szczegoly'?actorFlow():'')+(theoryNotes[u.slug]?'<p>'+e(theoryNotes[u.slug])+'</p>':'')+examplesPanel(u)+extra(u)+'<p>'+external(s.url,'Przeczytaj więcej w GitBooku ZSTK')+'</p></div>';
         else if(stage==='quiz'){
             const questions=[[u.question,u.choices,u.answer,u.feedback],...(extraQuiz[u.slug]||[])];
             const pass=Math.ceil(questions.length*.8);
