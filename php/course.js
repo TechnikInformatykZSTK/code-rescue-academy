@@ -8,6 +8,7 @@
     const pageTitles = {
         start: 'Start PHP',
         przyklady: 'Przykłady INF.03',
+        warianty: 'Warianty egzaminacyjne PHP',
         postepy: 'Postępy PHP',
         materialy: 'Materiały PHP'
     };
@@ -149,6 +150,7 @@
         if (current.page === 'start') {
             view.replaceChildren(document.getElementById('course-start').content.cloneNode(true));
         } else if (current.page === 'przyklady') showPractice(current.exampleId);
+        else if (current.page === 'warianty') showExamVariants(current.exampleId);
         else if (current.page === 'postepy') showProgress();
         else if (current.page === 'materialy') showMaterials();
         else showLesson(current);
@@ -255,15 +257,15 @@
     }
 
     function decorateCode(root) {
-        for (const code of root.querySelectorAll('pre > code.language-php, pre > code.language-sql, pre > code.language-js')) {
+        for (const code of root.querySelectorAll('pre > code.language-php, pre > code.language-sql, pre > code.language-js, pre > code.language-html')) {
             if (code.parentElement.parentElement.classList.contains('code-block')) continue;
             const source = code.textContent;
             const language = code.classList.contains('language-sql') ? 'sql' :
-                code.classList.contains('language-js') ? 'js' : 'php';
+                code.classList.contains('language-js') ? 'js' : code.classList.contains('language-html') ? 'html' : 'php';
             const pre = code.parentElement;
             const frame = document.createElement('div');
             frame.className = 'code-block';
-            frame.innerHTML = '<div class="code-tools"><span>' + ({php:'PHP',sql:'SQL',js:'HTML + JavaScript'})[language] +
+            frame.innerHTML = '<div class="code-tools"><span>' + ({php:'PHP',sql:'SQL',js:'HTML + JavaScript',html:'HTML'})[language] +
                 '</span><button type="button" class="code-copy">Kopiuj kod</button><span class="sr-only" role="status"></span></div>';
             pre.replaceWith(frame);
             frame.append(pre);
@@ -491,6 +493,46 @@
             '</caption><thead><tr>' + headings.map(label => '<th scope="col">' + escape(label) + '</th>').join('') +
             '</tr></thead><tbody>' + rows.map(row => '<tr>' +
                 row.map(cell => '<td>' + escape(cell) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
+    }
+
+    function showExamVariants(id) {
+        const variants = globalThis.PhpExamVariants || [];
+        const selected = variants.find(item => item.id === id);
+        const pack = '<a class="action primary" href="Warianty_PHP_INF03.zip" download>Pobierz pliki i bazę (ZIP)</a>';
+        const linkOut = ([label, url]) => '<a href="' + escape(url) + '" target="_blank" rel="noopener noreferrer">' + escape(label) + ' ↗</a>';
+        if (!selected) {
+            view.innerHTML = '<section class="panel">' + heading('Warianty egzaminacyjne PHP') +
+                '<p>Zacznij od jednego wzorca, nie od całego arkusza. Każdy wariant pokazuje: co rozpoznać w poleceniu, od czego zacząć, jak wygląda kod i po czym poznać, że działa.</p>' +
+                '<p class="note">Poniżej są autorskie ćwiczenia oparte na powtarzających się poleceniach z arkuszy. Nie są listą wszystkich możliwych zadań CKE. Przykłady uruchamiaj lokalnie w XAMPP, nie w edytorze na stronie.</p>' +
+                '<div class="actions">' + pack + '</div>' +
+                '<h3>Jeśli dopiero zaczynasz</h3><div class="practice-grid">' +
+                '<a class="practice-card" href="#lekcja-11/teoria"><strong>Połączenie z bazą</strong><span>Najpierw import SQL i mysqli_connect.</span></a>' +
+                '<a class="practice-card" href="#lekcja-12/laboratorium"><strong>SELECT w tabeli i na liście</strong><span>Pierwsza pętla po rekordach.</span></a>' +
+                '<a class="practice-card" href="#lekcja-13/teoria"><strong>Odbiór i sprawdzanie danych</strong><span>GET, filter_input(), null i false.</span></a>' +
+                '<a class="practice-card" href="#przyklady/ciasteczko-od-zera"><strong>Ciasteczko</strong><span>Zapamiętaj ustawienie po odświeżeniu.</span></a></div>' +
+                '<h3>Wzorce z arkuszy do przećwiczenia</h3><div class="practice-grid">' +
+                variants.map(item => '<a class="practice-card" href="#warianty/' + escape(item.id) + '"><strong>' + escape(item.title) +
+                    '</strong><span>' + escape(item.lead) + '</span></a>').join('') + '</div>' +
+                '<h3>Gdy arkusz łączy kilka technologii</h3><p>PHP pobiera i zapisuje dane po stronie serwera. JavaScript może przełączać sekcje albo zmieniać wygląd już wyświetlonej strony. Zacznij od tego, żeby każda część działała oddzielnie. ' +
+                linkOut(['Arkusz INF.03-08-25.06-SG: podział PHP i JavaScript','https://www.ee-informatyk.pl/arkusze-praktyczne/INF.03-08-25.06-SG.pdf#page=4']) +
+                ' · <a href="../index.html">Przejdź do kursu JavaScript</a>.</p>' +
+                '<p>Na koniec połącz umiejętności: <a href="#lekcja-16/laboratorium">pełny arkusz treningowy „Szkolna wypożyczalnia”</a>. Oficjalny zakres: ' +
+                linkOut(['Informator CKE','https://bip.cke.gov.pl/attachments/download/8553#page=41']) + '.</p></section>';
+            return;
+        }
+        const references = [selected.exam, selected.more, selected.gitbook && ['Powiązany rozdział w GitBooku',selected.gitbook]].filter(Boolean);
+        view.innerHTML = '<section class="panel"><p class="eyebrow">PHP · WARIANT EGZAMINACYJNY</p>' + heading(selected.title) +
+            '<p>' + escape(selected.lead) + '</p><div class="actions">' + pack + '<a class="action" href="#warianty">Wszystkie warianty</a></div>' +
+            '<section class="first-try"><h3>Pierwsza próba</h3><p>Z paczki wybierz folder <code>' +
+            escape(selected.files[0].name.split('/')[0]) + '</code>. Instrukcja START.txt pokazuje, jak uruchomić go z bazą w XAMPP.</p><p>' + escape(selected.try) +
+            '</p><p class="first-result"><strong>Sprawdź wynik.</strong> ' + escape(selected.result) + '</p></section>' +
+            '<div class="reading"><h3>Co się dzieje krok po kroku?</h3><ol>' + selected.steps.map(([name, text]) =>
+                '<li><strong>' + escape(name) + '.</strong> ' + escape(text) + '</li>').join('') + '</ol>' +
+            '<h3>Kod do porównania</h3>' + selected.files.map((file, i) => '<details class="practice-solution"' + (i === 0 ? ' open' : '') +
+                '><summary>' + escape(file.name) + '</summary><pre><code class="language-' + (file.name.endsWith('.html') ? 'html' : 'php') +
+                '">' + escape(file.text) + '</code></pre></details>').join('') +
+            (references.length ? '<h3>Gdzie spotkasz podobne polecenie?</h3><ul>' + references.map(x => '<li>' + linkOut(x) + '</li>').join('') + '</ul>' : '') +
+            '</div></section>';
     }
 
     function showPractice(exampleId) {
