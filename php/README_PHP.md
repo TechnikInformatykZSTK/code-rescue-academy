@@ -4,7 +4,7 @@
 
 Otwórz `php/index.html`. Mapa po lewej ma cztery moduły i 15 lekcji.
 Tak jak w ścieżce JavaScript: **Kurs i teoria → Laboratorium → Sprawdź wiedzę → Misje**.
-W teorii zobaczysz najważniejsze pojęcia, krótki przykład i wskazówkę, jak odczytać polecenie z arkusza. GitBook ZSTK służy do pogłębiania tematu.
+W teorii zobaczysz najważniejsze pojęcia, krótki przykład i wskazówkę, jak odczytać polecenie z arkusza. Każdy quiz ma pięć pytań i wyjaśnienia po sprawdzeniu. GitBook ZSTK służy do pogłębiania tematu.
 
 - **Słownik INF.03**: wyszukiwanie pojęć i odnośniki do właściwych lekcji.
 - **Egzamin próbny**: pełny arkusz treningowy, 10 dodatkowych wzorców i naprawianie błędów.

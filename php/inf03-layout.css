@@ -80,3 +80,12 @@
   .inf-unit-panel { padding:13px; }
 }
 .inf-shell #lesson-content { scroll-margin-block-start:12px; }
+
+.inf-code-examples { margin-block:20px; }
+.inf-code-examples .practice-solution { margin-top:9px; }
+.inf-actor-flow { padding-left:22px; }
+.inf-actor-flow li + li { margin-top:9px; }
+#inf-quiz fieldset { margin:16px 0; border-top:1px solid var(--line); padding-top:7px; }
+#inf-quiz legend { color:var(--text); font-weight:700; padding-right:8px; max-width:100%; overflow-wrap:anywhere; }
+.inf-question-feedback { border-left:3px solid var(--gold); padding-left:9px; margin:4px 0 0; }
+.inf-question-feedback[data-correct=true] { border-left-color:var(--accent); }

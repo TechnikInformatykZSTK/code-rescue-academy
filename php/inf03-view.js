@@ -117,17 +117,63 @@ globalThis.PhpInfView = ({view, navigation, book, lessons, bookState, bookStore,
     }).join('')+'</dl>';
     function extra(u){
         const links={
+            'pierwszy-skrypt':[
+                ['https://zstk.gitbook.io/technik-informatyk-inf.03/lekcja-11-wyswietlanie-z-tablic-w-echo/less-than-greater-than-bez-bledow-jak-uzywac-skrotow-php-i-nie-zgubic-apostrofow','GitBook: skrót echo i apostrofy'],
+                ['https://www.php.net/manual/en/language.basic-syntax.phptags.php','Dokumentacja PHP: znaczniki PHP']
+            ],
+            polaczenie:[['https://www.php.net/manual/en/mysqli-driver.report-mode.php','Dokumentacja PHP: tryby zgłaszania błędów MySQLi']],
             walidacja:[['#przyklady/tekst-w-html','htmlspecialchars() omówione w osobnym przykładzie']],
-            select:[['#lekcja-17/teoria','Porównanie wszystkich metod MySQLi do odczytu wyników']],
+            select:[
+                ['#lekcja-17/teoria','Porównanie metod MySQLi do odczytu wyników'],
+                ['https://www.php.net/manual/en/mysqli-result.fetch-all.php','Dokumentacja PHP: mysqli_fetch_all()'],
+                ['https://www.php.net/manual/en/mysqli-result.fetch-column.php','Dokumentacja PHP: mysqli_fetch_column()']
+            ],
             formularze:[['#warianty/formularz','POST: osobny plik, checkbox i data'],['#warianty/szukaj','Wyszukiwanie i filtrowanie'],['#warianty/koszyk','Ilość i kwota']],
             'lista-tabela':[['#przyklady/tabela','Tabela warsztatów'],['#warianty/agregaty','JOIN, grupowanie, średnia i liczba rekordów']],
             modyfikacja:[['#przyklady/zapis','INSERT z formularza i parametry zapytania'],['#warianty/korekta','Edytuj i usuń jeden rekord']],
-            szczegoly:[['#warianty/katalog','Katalog z obrazami i szczegółami']],
+            szczegoly:[
+                ['https://zstk.gitbook.io/technik-informatyk-inf.03/lekcja-11-dynamiczna-lista-odnosniki-get-i-obrazy-z-bazy-danych/czesc-1-index.php-lista-aktorow','GitBook: lista aktorów'],
+                ['https://zstk.gitbook.io/technik-informatyk-inf.03/lekcja-11-dynamiczna-lista-odnosniki-get-i-obrazy-z-bazy-danych/czesc-2-aktor.php-szczegoly','GitBook: szczegóły aktora'],
+                ['#warianty/katalog','Podobny wzorzec egzaminacyjny: katalog']
+            ],
             sesje:[['#warianty/panel','Logowanie, sesja, panel i wylogowanie']]
         }[u.slug]||[];
         return links.length?'<details class="full-exercise"><summary>Przykłady dodatkowe i warianty</summary><ul>'+links.map(([href,label])=>
-            '<li><a href="'+href+'">'+e(label)+'</a></li>').join('')+'</ul></details>':'';
+            '<li>'+(href.startsWith('https:')?external(href,label):'<a href="'+href+'">'+e(label)+'</a>')+'</li>').join('')+'</ul></details>':'';
     }
+    const examples=globalThis.PhpInfExamples || {};
+    const extraQuiz=globalThis.PhpExtraQuiz || {};
+    function examplesPanel(u){
+        const items=examples[u.slug];
+        if(!items?.length)return '';
+        const titles={
+            'pierwszy-skrypt':'Dwa zapisy: <?php echo i <?=',
+            polaczenie:'Pełne skrypty: połączenie i diagnostyka',
+            select:'Pełne skrypty: porównaj sposoby odczytu',
+            szczegoly:'Trzy pliki: rekord → galeria → szczegóły'
+        };
+        const what={
+            'pierwszy-skrypt':'Otwórz oba pliki przez localhost. Zobacz, że wynik jest ten sam. Skrót <?= nie wymaga short_open_tag. Nie myl go z <?, którego tu nie używamy. Przy wypisywaniu tekstu z formularza lub bazy dalej potrzebne jest htmlspecialchars().',
+            polaczenie:'Zaimportuj sklep.sql. Na początek wybierz mysqli_connect() z try/catch albo świadomy wariant ze sprawdzaniem false. Nie mieszaj tych trybów w jednym skrypcie. Osobno sprawdź: czy połączenie powstało, czy zapytanie się wykonało i czy poprawny wynik ma rekordy.',
+            select:'Zaimportuj sklep.sql raz. Każdy skrypt ma własne połączenie i własne zapytanie. Porównuj te same produkty; zmienia się sposób pobierania danych, a nie baza. Zacznij od fetch_assoc, kolejne funkcje potraktuj jako porównanie.',
+            szczegoly:'Zaimportuj 11-kino/kino.sql i zachowaj strukturę folderów z ZIP. Zrób trzy krótkie próby po kolei; nie zaczynaj od pisania całej galerii.'
+        };
+        return '<section class="inf-code-examples" aria-labelledby="inf-code-examples"><h3 id="inf-code-examples">'+e(titles[u.slug])+'</h3><p>'+
+            e(what[u.slug])+'</p><div class="actions">'+pack+'</div>'+items.map(item=>
+                '<details class="practice-solution"><summary>'+e(item.title)+'</summary><p><strong>Plik:</strong> <code>'+
+                e(item.filename)+'</code></p><p>'+e(item.summary)+'</p><p class="inf-exam-tip"><strong>Sprawdź:</strong> '+e(item.result)+'</p>'+
+                '<pre><code class="language-php">'+e(globalThis.PhpBookFiles[item.filename])+'</code></pre></details>').join('')+'</section>';
+    }
+    function actorFlow(){
+        return '<section class="inf-code-examples" aria-labelledby="inf-flow-title"><h3 id="inf-flow-title">Prześledź jednego aktora</h3>'+
+            '<ol class="inf-actor-flow"><li><strong>Wiersz SELECT</strong><br><code>id_aktora = 1</code> i <code>plik_awatara = lena.svg</code>. Funkcja fetch_assoc daje dostęp do kolumn po ich nazwach.</li>'+
+            '<li><strong>Dwa adresy, dwie role</strong><br><code>href="aktor.php?id=1"</code> otwiera szczegóły po kliknięciu. <code>src="obrazy/lena.svg"</code> pobiera plik ze zdjęciem. W bazie nie ma samego zdjęcia.</li>'+
+            '<li><strong>Odbiór parametru</strong><br><code>filter_input(INPUT_GET, \'id\', FILTER_VALIDATE_INT)</code> sprawdza typ. Identyfikator po stronie SQL to kolumna <code>id_aktora</code>, ale parametr w adresie nazywa się <code>id</code>.</li>'+
+            '<li><strong>Zapytanie o jedną osobę</strong><br><code>WHERE id_aktora = 1</code> wybiera rekord. Brak rekordu to co innego niż błędny parametr. Nie doklejaj do SQL surowego tekstu z adresu.</li>'+
+            '<li><strong>Sprawdź plik obrazu</strong><br><code>__DIR__</code> wskazuje folder skryptu; <code>is_file()</code> sprawdza plik na dysku. <code>src</code> potrzebuje adresu względnego, nie ścieżki z dysku. Brakujący plik zastąpi ilustracja domyślna.</li></ol>'+
+            '<p class="muted">Próba: otwórz zdjęcie Leny samym adresem <code>obrazy/lena.svg</code>. Jeśli to nie działa, popraw folder lub nazwę pliku, zanim zmienisz SQL.</p></section>';
+    }
+
     const theoryNotes={
         walidacja:'W podanej linii INPUT_GET oznacza dane z adresu, kategoria to nazwa po znaku ?, a FILTER_VALIDATE_INT sprawdza typ. Poprawna liczba nie gwarantuje jeszcze, że kategoria istnieje w bazie.',
         select:'Jedną pozycję możesz odczytać bez pętli. Jeśli ma być wiele pozycji, while odczyta kolejne rekordy.',
@@ -155,7 +201,7 @@ globalThis.PhpInfView = ({view, navigation, book, lessons, bookState, bookStore,
         return '<div class="inf-workspace"><div><div class="inf-instruction"><p class="eyebrow">'+
             (lab?'URUCHOM → ZMIEŃ → SPRAWDŹ':'TERAZ TWOJA KOLEJ')+'</p><h3>'+(lab?'Pierwsza próba':'Polecenie w stylu INF.03')+
             '</h3><p>'+e(lab?s.task:u.mission)+'</p><p>Plik startowy: <code>'+e(s.files[0])+'</code>.'+setup+
-            (s.sql?' Najpierw zaimportuj <code>'+e(s.sql)+'</code> w phpMyAdmin.':'')+'</p><p>Otwórz przez <code>localhost</code>.</p>'+
+            (s.sql?' Najpierw zaimportuj <code>'+e(s.sql)+'</code> w phpMyAdmin.':'')+'</p><p>Otwórz przez <code>localhost</code>.</p>'+ (examples[u.slug]?'<p><a href="'+to(u.slug,'teoria')+'">Porównaj pełne skrypty w teorii →</a></p>':'')+
             (lab?'':'<p class="muted">Szkic misji zapisuje się osobno od laboratorium.</p>')+
             '</div><div id="editor-mount"></div></div><aside class="inf-result"><p class="eyebrow">WYNIK I KONTROLA</p><h3>Co ma się pojawić?</h3><p>'+
             e(lab?s.result:u.expected)+'</p><details><summary>Jeśli wynik jest inny</summary><p>Sprawdź adres localhost, folder i nazwę pliku. Przy bazie upewnij się, że MySQL działa i że zaimportowano właściwy plik SQL.</p></details>'+
@@ -179,16 +225,34 @@ globalThis.PhpInfView = ({view, navigation, book, lessons, bookState, bookStore,
         const body=document.getElementById('inf-stage-body');
         if(stage==='teoria')body.innerHTML='<div class="inf-theory reading"><h3>Co warto zapamiętać</h3>'+definitions(u.terms)+
             '<p class="inf-exam-tip"><strong>Jak to rozpoznać w arkuszu?</strong> '+e(u.exam)+'</p><h3>Krótki przykład</h3><p>'+e(s.why)+'</p>'+
-            shortCode(u,s)+(theoryNotes[u.slug]?'<p>'+e(theoryNotes[u.slug])+'</p>':'')+extra(u)+'<p>'+external(s.url,'Przeczytaj więcej w GitBooku ZSTK')+'</p></div>';
+            shortCode(u,s)+(u.slug==='szczegoly'?actorFlow():'')+(theoryNotes[u.slug]?'<p>'+e(theoryNotes[u.slug])+'</p>':'')+examplesPanel(u)+extra(u)+'<p>'+external(s.url,'Przeczytaj więcej w GitBooku ZSTK')+'</p></div>';
         else if(stage==='quiz'){
-            body.innerHTML='<h3>'+e(u.question)+'</h3><form id="inf-quiz"><fieldset><legend class="sr-only">Wybierz jedną odpowiedź</legend>'+
-                u.choices.map((choice,i)=>'<label class="inf-option"><input name="odpowiedz" type="radio" value="'+i+'" required> '+e(choice)+'</label>').join('')+
-                '</fieldset><button type="submit">Sprawdź odpowiedź</button><p class="inf-feedback" role="status"></p></form>';
+            const questions=[[u.question,u.choices,u.answer,u.feedback],...(extraQuiz[u.slug]||[])];
+            const pass=Math.ceil(questions.length*.8);
+            body.innerHTML='<h3>Sprawdź wiedzę</h3><p>Odpowiedz na '+questions.length+
+                ' pytań. Etap zaliczysz od '+pass+' poprawnych odpowiedzi. Po sprawdzeniu zobaczysz wyjaśnienie do każdego pytania.</p>'+
+                '<form id="inf-quiz">'+questions.map(([question,choices],q)=>
+                    '<fieldset><legend>'+ (q+1) +'. '+e(question)+'</legend>'+
+                    choices.map((choice,i)=>'<label class="inf-option"><input name="odpowiedz-'+q+'" type="radio" value="'+i+'" required> '+
+                    e(choice)+'</label>').join('')+'<p class="inf-question-feedback" data-feedback="'+q+'" hidden></p></fieldset>').join('')+
+                '<button type="submit">Sprawdź odpowiedzi</button><p class="inf-feedback" role="status" tabindex="-1"></p></form>';
             body.querySelector('form').addEventListener('submit',event=>{
                 event.preventDefault();
-                const ok=Number(new FormData(event.currentTarget).get('odpowiedz'))===u.answer;
-                body.querySelector('.inf-feedback').textContent=(ok?'Dobrze. ':'Jeszcze nie. ')+u.feedback;
-                if(ok)mark(u,'quiz',true);
+                const data=new FormData(event.currentTarget);
+                let score=0;
+                for(const [q,[question,choices,answer,feedback]] of questions.entries()){
+                    const selected=data.get('odpowiedz-'+q);
+                    const correct=selected!==null && Number(selected)===answer;
+                    if(correct)score++;
+                    const item=body.querySelector('[data-feedback="'+q+'"]');
+                    item.textContent=(correct?'Dobrze. ':'Poprawna odpowiedź: '+choices[answer]+'. ')+feedback;
+                    item.dataset.correct=String(correct);item.hidden=false;
+                }
+                const passed=score>=pass;
+                const status=body.querySelector('.inf-feedback');
+                status.textContent='Wynik: '+score+' / '+questions.length+(passed?' · Etap zaliczony.':' · Przejrzyj wyjaśnienia i spróbuj ponownie.');
+                status.focus({preventScroll:true});
+                if(passed)mark(u,'quiz',true);
             });
         }else{
             body.innerHTML=workspace(u,s,stage);
