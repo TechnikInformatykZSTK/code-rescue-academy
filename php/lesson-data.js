@@ -414,11 +414,11 @@ globalThis.PhpCourse = [
         "group": "Podstawy PHP",
         "title": "PHP wewnątrz HTML",
         "overview": "<p><strong>Cel:</strong> Wstawisz wynik PHP między zwykłe znaczniki HTML.</p>",
-        "theory": "<h3>Co musisz wiedzieć</h3><ol><li>Stały nagłówek czy układ zapisz w HTML. PHP dopisz tylko tam, gdzie treść się zmienia.</li><li><code>&lt;?= $wartosc ?&gt;</code> to skrót wypisania wartości. <code>htmlspecialchars()</code> przygotowuje tekst do wyświetlenia w HTML.</li></ol><h3>Przykład · pracownia.php</h3><pre><code class=\"language-php\">&lt;?php\n$nazwa = &#39;Roboty &amp; druk 3D&#39;;\n$miejsca = 12;\n?&gt;\n&lt;!DOCTYPE html&gt;\n&lt;html lang=&quot;pl&quot;&gt;\n&lt;head&gt;\n    &lt;meta charset=&quot;UTF-8&quot;&gt;\n    &lt;title&gt;Pracownia szkolna&lt;/title&gt;\n&lt;/head&gt;\n&lt;body&gt;\n    &lt;main&gt;\n        &lt;section&gt;\n            &lt;h1&gt;&lt;?= htmlspecialchars($nazwa, ENT_QUOTES, &#39;UTF-8&#39;) ?&gt;&lt;/h1&gt;\n            &lt;p&gt;Liczba miejsc: &lt;?= $miejsca ?&gt;&lt;/p&gt;\n        &lt;/section&gt;\n    &lt;/main&gt;\n&lt;/body&gt;\n&lt;/html&gt;\n</code></pre>",
-        "lab": "<h3>Jedno ćwiczenie, jeden wynik</h3><ol><li>Uruchom <code>pracownia.php</code> i porównaj kod z widokiem strony.</li><li>Zmień nazwę pracowni na „Elektronika & roboty” oraz liczbę miejsc na 8.</li></ol><p class=\"note\"><strong>Sprawdź wynik:</strong> Nagłówek zawiera zwykły znak &, a akapit pokazuje 8 miejsc.</p>",
+        "theory": "<h3>Co musisz wiedzieć</h3><ol><li>Stały układ zapisz w HTML. Kod PHP wstaw tylko tam, gdzie ma pojawić się wartość zmiennej.</li><li>W <code>&lt;?php echo $nazwa; ?&gt;</code> instrukcja <code>echo</code> wypisuje zawartość zmiennej. Zapisz instrukcję ze średnikiem, tak jak w pierwszej lekcji.</li><li>Najpierw ustaw wartości zmiennych na górze pliku, później wyświetl je w nagłówku i akapicie.</li></ol><h3>Przykład · pracownia.php</h3><pre><code class=\"language-php\">&lt;?php\n$nazwa = &#39;Pracownia robotyki&#39;;\n$miejsca = 12;\n?&gt;\n&lt;!DOCTYPE html&gt;\n&lt;html lang=&quot;pl&quot;&gt;\n&lt;head&gt;\n    &lt;meta charset=&quot;UTF-8&quot;&gt;\n    &lt;title&gt;Pracownia szkolna&lt;/title&gt;\n&lt;/head&gt;\n&lt;body&gt;\n    &lt;main&gt;\n        &lt;section&gt;\n            &lt;h1&gt;&lt;?php echo $nazwa; ?&gt;&lt;/h1&gt;\n            &lt;p&gt;Liczba miejsc: &lt;?php echo $miejsca; ?&gt;&lt;/p&gt;\n        &lt;/section&gt;\n    &lt;/main&gt;\n&lt;/body&gt;\n&lt;/html&gt;\n</code></pre><p class=\"note\"><strong>Na później:</strong> <a href=\"#przyklady/tekst-w-html\">Tekst z formularza lub bazy w HTML</a>.</p>",
+        "lab": "<h3>Jedno ćwiczenie, jeden wynik</h3><ol><li>Uruchom <code>pracownia.php</code> przez <code>localhost</code>.</li><li>Zmień nazwę pracowni na „Pracownia elektroniki”, a liczbę miejsc na 8. Zmieniaj tylko wartości zmiennych, nie kod HTML.</li></ol><p class=\"note\"><strong>Sprawdź wynik:</strong> Nagłówek pokazuje „Pracownia elektroniki”, a akapit „Liczba miejsc: 8”.</p>",
         "quiz": [
           {
-            "prompt": "Co oznacza <code>&lt;?= $miejsca ?&gt;</code>?",
+            "prompt": "Co robi <code>&lt;?php echo $miejsca; ?&gt;</code>?",
             "options": [
               "Deklaruje zmienną",
               "Wyświetla jej wartość",
@@ -427,11 +427,11 @@ globalThis.PhpCourse = [
             "answer": 1
           },
           {
-            "prompt": "Gdzie stosuje się <code>htmlspecialchars</code> z tego przykładu?",
+            "prompt": "Co zmienić, by nagłówek wyświetlił „Pracownia elektroniki”?",
             "options": [
-              "Przy wstawianiu tekstu do HTML",
-              "Przy łączeniu z bazą",
-              "Przy obliczaniu ceny."
+              "Wartość zmiennej <code>$nazwa</code>",
+              "Znacznik <code>&lt;h1&gt;</code> na <code>&lt;p&gt;</code>",
+              "Wartość zmiennej <code>$miejsca</code>"
             ],
             "answer": 0
           }
@@ -449,17 +449,17 @@ globalThis.PhpCourse = [
           },
           {
             "label": "Średni",
-            "brief": "W <code>&lt;h1&gt;&lt;?= $nazwa ?&gt;&lt;/h1&gt;</code> popraw wyświetlanie nazwy tak, by <code>Druk &lt;3D&gt;</code> był widoczny w całości.",
+            "brief": "Uzupełnij nagłówek i akapit dwiema instrukcjami <code>echo</code>. Teksty pochodzą ze zmiennych <code>$nazwa</code> i <code>$opiekun</code>.",
             "files": [
               {
                 "name": "pracownia.php",
-                "content": "<?php $nazwa = 'Druk <3D>'; ?>\n<h1><?= $nazwa ?></h1>\n"
+                "content": "<?php\n$nazwa = 'Druk 3D';\n$opiekun = 'Anna Nowak';\n?>\n<h1><!-- wypisz nazwę --></h1>\n<p>Opiekun: <!-- wypisz opiekuna --></p>\n"
               }
             ]
           },
           {
             "label": "Trudny",
-            "brief": "Przygotuj dwie sekcje. W pierwszej umieść dynamiczną nazwę pracowni. W drugiej wygeneruj trzy wiersze tabeli z tablicy rekordów. Użyj nazwy <code>Roboty &amp; druk</code> w jednym rekordzie i sprawdź widok oraz liczbę wierszy.",
+            "brief": "Przygotuj dwie sekcje. W pierwszej wyświetl nazwę pracowni, a w drugiej wygeneruj trzy wiersze tabeli z przygotowanej w kodzie tablicy rekordów. Sprawdź nagłówek i liczbę wierszy.",
             "files": [
               {
                 "name": "pracownia.php",
@@ -471,7 +471,7 @@ globalThis.PhpCourse = [
         "examples": [
           {
             "name": "pracownia.php",
-            "content": "<?php\n$nazwa = 'Roboty & druk 3D';\n$miejsca = 12;\n?>\n<!DOCTYPE html>\n<html lang=\"pl\">\n<head>\n    <meta charset=\"UTF-8\">\n    <title>Pracownia szkolna</title>\n</head>\n<body>\n    <main>\n        <section>\n            <h1><?= htmlspecialchars($nazwa, ENT_QUOTES, 'UTF-8') ?></h1>\n            <p>Liczba miejsc: <?= $miejsca ?></p>\n        </section>\n    </main>\n</body>\n</html>\n"
+            "content": "<?php\n$nazwa = 'Pracownia robotyki';\n$miejsca = 12;\n?>\n<!DOCTYPE html>\n<html lang=\"pl\">\n<head>\n    <meta charset=\"UTF-8\">\n    <title>Pracownia szkolna</title>\n</head>\n<body>\n    <main>\n        <section>\n            <h1><?php echo $nazwa; ?></h1>\n            <p>Liczba miejsc: <?php echo $miejsca; ?></p>\n        </section>\n    </main>\n</body>\n</html>\n"
           }
         ],
         "gitbook": "https://zstk.gitbook.io/technik-informatyk-inf.03/lekcja-11-wyswietlanie-z-tablic-w-echo",
@@ -487,7 +487,7 @@ globalThis.PhpCourse = [
         "group": "Formularze",
         "title": "Formularz GET",
         "overview": "<p><strong>Cel:</strong> Odczytasz pole formularza GET i rozpoznasz je w adresie.</p>",
-        "theory": "<h3>Co musisz wiedzieć</h3><ol><li>Pole <code>name=\"q\"</code> odczytasz jako <code>$_GET['q']</code>. <code>?? ''</code> podstawia pusty tekst przed pierwszym wysłaniem.</li><li>GET pasuje do szukania i filtrowania. Wartość pojawia się po znaku <code>?</code> w adresie.</li></ol><h3>Przykład · szukaj.php</h3><pre><code class=\"language-php\">&lt;?php\n$dane = $_GET[&#39;q&#39;] ?? &#39;&#39;;\n$q = is_string($dane) ? trim($dane) : &#39;&#39;;\n?&gt;\n&lt;form method=&quot;get&quot;&gt;\n    &lt;label for=&quot;szukaj&quot;&gt;Szukana nazwa&lt;/label&gt;\n    &lt;input id=&quot;szukaj&quot; name=&quot;q&quot; value=&quot;&lt;?= htmlspecialchars($q, ENT_QUOTES, &#39;UTF-8&#39;) ?&gt;&quot;&gt;\n    &lt;button type=&quot;submit&quot;&gt;Szukaj&lt;/button&gt;\n&lt;/form&gt;\n&lt;?php if ($q !== &#39;&#39;): ?&gt;\n    &lt;p&gt;Szukasz: &lt;?= htmlspecialchars($q, ENT_QUOTES, &#39;UTF-8&#39;) ?&gt;&lt;/p&gt;\n&lt;?php endif; ?&gt;\n</code></pre>",
+        "theory": "<h3>Co musisz wiedzieć</h3><ol><li>Pole <code>name=\"q\"</code> odczytasz jako <code>$_GET['q']</code>. <code>?? ''</code> podstawia pusty tekst przed pierwszym wysłaniem.</li><li>GET pasuje do szukania i filtrowania. Wartość pojawia się po znaku <code>?</code> w adresie.</li></ol><h3>Przykład · szukaj.php</h3><pre><code class=\"language-php\">&lt;?php\n$dane = $_GET[&#39;q&#39;] ?? &#39;&#39;;\n$q = is_string($dane) ? trim($dane) : &#39;&#39;;\n?&gt;\n&lt;form method=&quot;get&quot;&gt;\n    &lt;label for=&quot;szukaj&quot;&gt;Szukana nazwa&lt;/label&gt;\n    &lt;input id=&quot;szukaj&quot; name=&quot;q&quot; value=&quot;&lt;?= htmlspecialchars($q) ?&gt;&quot;&gt;\n    &lt;button type=&quot;submit&quot;&gt;Szukaj&lt;/button&gt;\n&lt;/form&gt;\n&lt;?php if ($q !== &#39;&#39;): ?&gt;\n    &lt;p&gt;Szukasz: &lt;?= htmlspecialchars($q) ?&gt;&lt;/p&gt;\n&lt;?php endif; ?&gt;\n</code></pre><p class=\"note\"><strong>Na tej lekcji ćwiczysz formularz.</strong> Zostaw gotowe <code>htmlspecialchars()</code> przy wypisywaniu wpisanego tekstu. Dzięki temu przeglądarka pokaże go jako tekst. Rozwinięcie: <a href=\"#przyklady/tekst-w-html\">Tekst z formularza lub bazy w HTML</a>.</p>",
         "lab": "<h3>Jedno ćwiczenie, jeden wynik</h3><ol><li>Otwórz <code>szukaj.php</code>, wpisz „robot” i kliknij Szukaj.</li><li>Zmień nazwę pola z <code>q</code> na <code>fraza</code> zarówno w HTML, jak i w PHP.</li></ol><p class=\"note\"><strong>Sprawdź wynik:</strong> W adresie widać <code>?fraza=robot</code>, a pod formularzem „Szukasz: robot”. Pierwsze otwarcie nie wyświetla pustego komunikatu.</p>",
         "quiz": [
           {
@@ -515,7 +515,7 @@ globalThis.PhpCourse = [
             "files": [
               {
                 "name": "szukaj.php",
-                "content": "<?php\n$dane = $_GET['q'] ?? '';\n$q = is_string($dane) ? trim($dane) : '';\n?>\n<form method=\"get\">\n    <label for=\"szukaj\">Szukana nazwa</label>\n    <input id=\"szukaj\" name=\"q\" value=\"<?= htmlspecialchars($q, ENT_QUOTES, 'UTF-8') ?>\">\n    <button type=\"submit\">Szukaj</button>\n</form>\n<?php if ($q !== ''): ?>\n    <p>Szukasz: <?= htmlspecialchars($q, ENT_QUOTES, 'UTF-8') ?></p>\n<?php endif; ?>\n"
+                "content": "<?php\n$dane = $_GET['q'] ?? '';\n$q = is_string($dane) ? trim($dane) : '';\n?>\n<form method=\"get\">\n    <label for=\"szukaj\">Szukana nazwa</label>\n    <input id=\"szukaj\" name=\"q\" value=\"<?= htmlspecialchars($q) ?>\">\n    <button type=\"submit\">Szukaj</button>\n</form>\n<?php if ($q !== ''): ?>\n    <p>Szukasz: <?= htmlspecialchars($q) ?></p>\n<?php endif; ?>\n"
               }
             ]
           },
@@ -525,7 +525,7 @@ globalThis.PhpCourse = [
             "files": [
               {
                 "name": "szukaj.php",
-                "content": "<form method=\"get\">\n    <label>Szukaj <input name=\"q\"></label>\n    <button>Szukaj</button>\n</form>\n<?php\n$fraza = $_POST['szukaj'] ?? '';\nif (is_string($fraza) && trim($fraza) !== '') {\n    echo '<p>Szukasz: ' . htmlspecialchars(trim($fraza), ENT_QUOTES, 'UTF-8') . '</p>';\n}\n"
+                "content": "<form method=\"get\">\n    <label>Szukaj <input name=\"q\"></label>\n    <button>Szukaj</button>\n</form>\n<?php\n$fraza = $_POST['szukaj'] ?? '';\nif (is_string($fraza) && trim($fraza) !== '') {\n    echo '<p>Szukasz: ' . htmlspecialchars(trim($fraza)) . '</p>';\n}\n"
               }
             ]
           },
@@ -535,7 +535,7 @@ globalThis.PhpCourse = [
             "files": [
               {
                 "name": "szukaj.php",
-                "content": "<?php\n$dane = $_GET['q'] ?? '';\n$q = is_string($dane) ? trim($dane) : '';\n?>\n<form method=\"get\">\n    <label for=\"szukaj\">Szukana nazwa</label>\n    <input id=\"szukaj\" name=\"q\" value=\"<?= htmlspecialchars($q, ENT_QUOTES, 'UTF-8') ?>\">\n    <button type=\"submit\">Szukaj</button>\n</form>\n<?php if ($q !== ''): ?>\n    <p>Szukasz: <?= htmlspecialchars($q, ENT_QUOTES, 'UTF-8') ?></p>\n<?php endif; ?>\n"
+                "content": "<?php\n$dane = $_GET['q'] ?? '';\n$q = is_string($dane) ? trim($dane) : '';\n?>\n<form method=\"get\">\n    <label for=\"szukaj\">Szukana nazwa</label>\n    <input id=\"szukaj\" name=\"q\" value=\"<?= htmlspecialchars($q) ?>\">\n    <button type=\"submit\">Szukaj</button>\n</form>\n<?php if ($q !== ''): ?>\n    <p>Szukasz: <?= htmlspecialchars($q) ?></p>\n<?php endif; ?>\n"
               }
             ]
           }
@@ -543,7 +543,7 @@ globalThis.PhpCourse = [
         "examples": [
           {
             "name": "szukaj.php",
-            "content": "<?php\n$dane = $_GET['q'] ?? '';\n$q = is_string($dane) ? trim($dane) : '';\n?>\n<form method=\"get\">\n    <label for=\"szukaj\">Szukana nazwa</label>\n    <input id=\"szukaj\" name=\"q\" value=\"<?= htmlspecialchars($q, ENT_QUOTES, 'UTF-8') ?>\">\n    <button type=\"submit\">Szukaj</button>\n</form>\n<?php if ($q !== ''): ?>\n    <p>Szukasz: <?= htmlspecialchars($q, ENT_QUOTES, 'UTF-8') ?></p>\n<?php endif; ?>\n"
+            "content": "<?php\n$dane = $_GET['q'] ?? '';\n$q = is_string($dane) ? trim($dane) : '';\n?>\n<form method=\"get\">\n    <label for=\"szukaj\">Szukana nazwa</label>\n    <input id=\"szukaj\" name=\"q\" value=\"<?= htmlspecialchars($q) ?>\">\n    <button type=\"submit\">Szukaj</button>\n</form>\n<?php if ($q !== ''): ?>\n    <p>Szukasz: <?= htmlspecialchars($q) ?></p>\n<?php endif; ?>\n"
           }
         ],
         "gitbook": "https://zstk.gitbook.io/technik-informatyk-inf.03/lekcja-8-formularze-w-php",
@@ -554,7 +554,7 @@ globalThis.PhpCourse = [
         "group": "Formularze",
         "title": "Formularz POST",
         "overview": "<p><strong>Cel:</strong> Odczytasz formularz POST po kliknięciu przycisku.</p>",
-        "theory": "<h3>Co musisz wiedzieć</h3><ol><li>Ustaw <code>method=\"post\"</code>. Pole <code>name=\"grupa\"</code> znajdziesz w <code>$_POST['grupa']</code>.</li><li><code>REQUEST_METHOD</code> odróżnia pierwsze otwarcie strony od przesłania formularza. POST sam w sobie nie zapisuje nic do bazy.</li></ol><h3>Przykład · zgloszenie.php</h3><pre><code class=\"language-php\">&lt;?php\n$wyslano = ($_SERVER[&#39;REQUEST_METHOD&#39;] ?? &#39;&#39;) === &#39;POST&#39;;\n$surowaNazwa = $_POST[&#39;grupa&#39;] ?? &#39;&#39;;\n$grupa = is_string($surowaNazwa) ? trim($surowaNazwa) : &#39;&#39;;\n?&gt;\n&lt;form method=&quot;post&quot;&gt;\n    &lt;label for=&quot;grupa&quot;&gt;Nazwa grupy&lt;/label&gt;\n    &lt;input id=&quot;grupa&quot; name=&quot;grupa&quot; required&gt;\n    &lt;button type=&quot;submit&quot;&gt;Wyślij&lt;/button&gt;\n&lt;/form&gt;\n&lt;?php if ($wyslano &amp;&amp; $grupa !== &#39;&#39;): ?&gt;\n    &lt;p&gt;Zgłoszona grupa: &lt;?= htmlspecialchars($grupa, ENT_QUOTES, &#39;UTF-8&#39;) ?&gt;&lt;/p&gt;\n&lt;?php elseif ($wyslano): ?&gt;\n    &lt;p&gt;Podaj nazwę grupy.&lt;/p&gt;\n&lt;?php endif; ?&gt;\n</code></pre>",
+        "theory": "<h3>Co musisz wiedzieć</h3><ol><li>Ustaw <code>method=\"post\"</code>. Pole <code>name=\"grupa\"</code> znajdziesz w <code>$_POST['grupa']</code>.</li><li><code>REQUEST_METHOD</code> odróżnia pierwsze otwarcie strony od przesłania formularza. POST sam w sobie nie zapisuje nic do bazy.</li></ol><h3>Przykład · zgloszenie.php</h3><pre><code class=\"language-php\">&lt;?php\n$wyslano = ($_SERVER[&#39;REQUEST_METHOD&#39;] ?? &#39;&#39;) === &#39;POST&#39;;\n$surowaNazwa = $_POST[&#39;grupa&#39;] ?? &#39;&#39;;\n$grupa = is_string($surowaNazwa) ? trim($surowaNazwa) : &#39;&#39;;\n?&gt;\n&lt;form method=&quot;post&quot;&gt;\n    &lt;label for=&quot;grupa&quot;&gt;Nazwa grupy&lt;/label&gt;\n    &lt;input id=&quot;grupa&quot; name=&quot;grupa&quot; required&gt;\n    &lt;button type=&quot;submit&quot;&gt;Wyślij&lt;/button&gt;\n&lt;/form&gt;\n&lt;?php if ($wyslano &amp;&amp; $grupa !== &#39;&#39;): ?&gt;\n    &lt;p&gt;Zgłoszona grupa: &lt;?= htmlspecialchars($grupa) ?&gt;&lt;/p&gt;\n&lt;?php elseif ($wyslano): ?&gt;\n    &lt;p&gt;Podaj nazwę grupy.&lt;/p&gt;\n&lt;?php endif; ?&gt;\n</code></pre><p class=\"note\"><strong>Na tej lekcji ćwiczysz formularz.</strong> Zostaw gotowe <code>htmlspecialchars()</code> przy wypisywaniu wpisanego tekstu. Dzięki temu przeglądarka pokaże go jako tekst. Rozwinięcie: <a href=\"#przyklady/tekst-w-html\">Tekst z formularza lub bazy w HTML</a>.</p>",
         "lab": "<h3>Jedno ćwiczenie, jeden wynik</h3><ol><li>Otwórz <code>zgloszenie.php</code> i wyślij nazwę 4ip.</li><li>Dodaj do potwierdzenia słowa „Dziękujemy za zgłoszenie”. Przetestuj także grupę złożoną ze spacji.</li></ol><p class=\"note\"><strong>Sprawdź wynik:</strong> Przy 4ip dostajesz potwierdzenie. Same spacje dają prośbę o poprawną nazwę. Nazwy grupy nie ma w adresie.</p>",
         "quiz": [
           {
@@ -583,7 +583,7 @@ globalThis.PhpCourse = [
             "files": [
               {
                 "name": "zgloszenie.php",
-                "content": "<?php\n$wyslano = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST';\n$surowaNazwa = $_POST['grupa'] ?? '';\n$grupa = is_string($surowaNazwa) ? trim($surowaNazwa) : '';\n?>\n<form method=\"post\">\n    <label for=\"grupa\">Nazwa grupy</label>\n    <input id=\"grupa\" name=\"grupa\" required>\n    <button type=\"submit\">Wyślij</button>\n</form>\n<?php if ($wyslano && $grupa !== ''): ?>\n    <p>Zgłoszona grupa: <?= htmlspecialchars($grupa, ENT_QUOTES, 'UTF-8') ?></p>\n<?php elseif ($wyslano): ?>\n    <p>Podaj nazwę grupy.</p>\n<?php endif; ?>\n"
+                "content": "<?php\n$wyslano = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST';\n$surowaNazwa = $_POST['grupa'] ?? '';\n$grupa = is_string($surowaNazwa) ? trim($surowaNazwa) : '';\n?>\n<form method=\"post\">\n    <label for=\"grupa\">Nazwa grupy</label>\n    <input id=\"grupa\" name=\"grupa\" required>\n    <button type=\"submit\">Wyślij</button>\n</form>\n<?php if ($wyslano && $grupa !== ''): ?>\n    <p>Zgłoszona grupa: <?= htmlspecialchars($grupa) ?></p>\n<?php elseif ($wyslano): ?>\n    <p>Podaj nazwę grupy.</p>\n<?php endif; ?>\n"
               }
             ]
           },
@@ -593,7 +593,7 @@ globalThis.PhpCourse = [
             "files": [
               {
                 "name": "zgloszenie.php",
-                "content": "<form method=\"post\">\n    <label>Grupa <input name=\"grupa\"></label>\n    <button>Wyślij</button>\n</form>\n<?php\n$dane = $_POST['grupa'] ?? '';\n$grupa = is_string($dane) ? trim($dane) : '';\n$tekst = $grupa === '' ? 'Podaj nazwę grupy.' : 'Zgłoszenie: ' . $grupa;\necho '<p>' . htmlspecialchars($tekst, ENT_QUOTES, 'UTF-8') . '</p>';\n"
+                "content": "<form method=\"post\">\n    <label>Grupa <input name=\"grupa\"></label>\n    <button>Wyślij</button>\n</form>\n<?php\n$dane = $_POST['grupa'] ?? '';\n$grupa = is_string($dane) ? trim($dane) : '';\n$tekst = $grupa === '' ? 'Podaj nazwę grupy.' : 'Zgłoszenie: ' . $grupa;\necho '<p>' . htmlspecialchars($tekst) . '</p>';\n"
               }
             ]
           },
@@ -603,7 +603,7 @@ globalThis.PhpCourse = [
             "files": [
               {
                 "name": "zgloszenie.php",
-                "content": "<?php\n$wyslano = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST';\n$surowaNazwa = $_POST['grupa'] ?? '';\n$grupa = is_string($surowaNazwa) ? trim($surowaNazwa) : '';\n?>\n<form method=\"post\">\n    <label for=\"grupa\">Nazwa grupy</label>\n    <input id=\"grupa\" name=\"grupa\" required>\n    <button type=\"submit\">Wyślij</button>\n</form>\n<?php if ($wyslano && $grupa !== ''): ?>\n    <p>Zgłoszona grupa: <?= htmlspecialchars($grupa, ENT_QUOTES, 'UTF-8') ?></p>\n<?php elseif ($wyslano): ?>\n    <p>Podaj nazwę grupy.</p>\n<?php endif; ?>\n"
+                "content": "<?php\n$wyslano = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST';\n$surowaNazwa = $_POST['grupa'] ?? '';\n$grupa = is_string($surowaNazwa) ? trim($surowaNazwa) : '';\n?>\n<form method=\"post\">\n    <label for=\"grupa\">Nazwa grupy</label>\n    <input id=\"grupa\" name=\"grupa\" required>\n    <button type=\"submit\">Wyślij</button>\n</form>\n<?php if ($wyslano && $grupa !== ''): ?>\n    <p>Zgłoszona grupa: <?= htmlspecialchars($grupa) ?></p>\n<?php elseif ($wyslano): ?>\n    <p>Podaj nazwę grupy.</p>\n<?php endif; ?>\n"
               }
             ]
           }
@@ -611,7 +611,7 @@ globalThis.PhpCourse = [
         "examples": [
           {
             "name": "zgloszenie.php",
-            "content": "<?php\n$wyslano = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST';\n$surowaNazwa = $_POST['grupa'] ?? '';\n$grupa = is_string($surowaNazwa) ? trim($surowaNazwa) : '';\n?>\n<form method=\"post\">\n    <label for=\"grupa\">Nazwa grupy</label>\n    <input id=\"grupa\" name=\"grupa\" required>\n    <button type=\"submit\">Wyślij</button>\n</form>\n<?php if ($wyslano && $grupa !== ''): ?>\n    <p>Zgłoszona grupa: <?= htmlspecialchars($grupa, ENT_QUOTES, 'UTF-8') ?></p>\n<?php elseif ($wyslano): ?>\n    <p>Podaj nazwę grupy.</p>\n<?php endif; ?>\n"
+            "content": "<?php\n$wyslano = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST';\n$surowaNazwa = $_POST['grupa'] ?? '';\n$grupa = is_string($surowaNazwa) ? trim($surowaNazwa) : '';\n?>\n<form method=\"post\">\n    <label for=\"grupa\">Nazwa grupy</label>\n    <input id=\"grupa\" name=\"grupa\" required>\n    <button type=\"submit\">Wyślij</button>\n</form>\n<?php if ($wyslano && $grupa !== ''): ?>\n    <p>Zgłoszona grupa: <?= htmlspecialchars($grupa) ?></p>\n<?php elseif ($wyslano): ?>\n    <p>Podaj nazwę grupy.</p>\n<?php endif; ?>\n"
           }
         ],
         "gitbook": "https://zstk.gitbook.io/technik-informatyk-inf.03/lekcja-8-formularze-w-php",
@@ -639,7 +639,7 @@ globalThis.PhpCourse = [
             "options": [
               "<code>FILTER_VALIDATE_INT</code> z opcjami",
               "<code>echo</code>",
-              "<code>htmlspecialchars</code>."
+              "<code>trim()</code>."
             ],
             "answer": 0
           }

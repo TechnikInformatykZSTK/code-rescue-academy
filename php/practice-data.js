@@ -194,6 +194,52 @@ globalThis.PhpPractice = [
     "source": "https://zstk.gitbook.io/technik-informatyk-inf.03/projekt-formularzy-przyklady/formularz-html-insert"
   },
   {
+    "id": "tekst-w-html",
+    "title": "Tekst z formularza lub bazy w HTML",
+    "concepts": "Dodatkowe · echo i htmlspecialchars()",
+    "lesson": 7,
+    "bonus": true,
+    "filename": "tekst_w_html.php",
+    "code": "<?php\n// Obie wersje używają tylko napisu zapisanego w kodzie.\n$nazwa = 'Warsztat <b>PHP</b>';\n?>\n<!DOCTYPE html>\n<html lang=\"pl\">\n<head>\n    <meta charset=\"UTF-8\">\n    <title>Tekst w HTML</title>\n</head>\n<body>\n    <h1>Jak przeglądarka odczytuje tekst?</h1>\n    <p>Zwykłe echo: <?php echo $nazwa; ?></p>\n    <p>Jako tekst: <?php echo htmlspecialchars($nazwa, ENT_QUOTES, 'UTF-8'); ?></p>\n</body>\n</html>\n",
+    "setup": "Nie potrzebujesz MySQL. Zapisz plik w htdocs i otwórz go przez localhost. W obu wierszach porównujesz ten sam, stały napis.",
+    "task": [
+      "Porównaj oba wiersze. W którym PHP jest pogrubione, a w którym widzisz znaki <b> i </b>?",
+      "W kodzie zmień napis na „Roboty & <b>druk 3D</b>”. Odśwież stronę, a potem zajrzyj do jej źródła i porównaj oba wiersze."
+    ],
+    "tests": [
+      [
+        "Zwykłe echo ze stałym napisem",
+        "Przeglądarka traktuje <b> jako znacznik i pogrubia PHP."
+      ],
+      [
+        "echo z htmlspecialchars()",
+        "Widać dosłownie Warsztat <b>PHP</b>. W źródle strony zamiast znaku < występuje &lt;."
+      ]
+    ],
+    "steps": [
+      [
+        "Najpierw zwykłe echo",
+        "Wypisuje wartość. Jeśli napis zawiera znaczniki, przeglądarka może je odczytać jako HTML. Tutaj celowo używamy wyłącznie stałego napisu z kodu."
+      ],
+      [
+        "Pierwszy argument: $nazwa",
+        "To tekst do wyświetlenia. htmlspecialchars() zwraca wersję przygotowaną dla HTML, np. zmienia < na &lt; i & na &amp;. Nie zmienia zmiennej $nazwa."
+      ],
+      [
+        "Drugi argument: ENT_QUOTES",
+        "Poleca zamienić także oba rodzaje cudzysłowów: podwójny i apostrof. Jest to ważne również wtedy, gdy wypisujesz tekst w ujętym w cudzysłowy atrybucie HTML, np. value."
+      ],
+      [
+        "Trzeci argument: UTF-8",
+        "Wskazuje kodowanie wejściowego tekstu. W przykładzie strona i plik są zapisane w UTF-8, więc polskie znaki pozostają czytelne. Krótszy zapis z lekcji o formularzach korzysta z domyślnych ustawień PHP."
+      ],
+      [
+        "Kiedy to stosować",
+        "Gdy wypisujesz w HTML tekst wpisany przez użytkownika lub odczytany z bazy. Użyj funkcji przy wyświetlaniu, a nie przy zapisie danych. Nie zastępuje walidacji formularza ani parametrów zapytania SQL."
+      ]
+    ]
+  },
+  {
     "id": "sesje",
     "title": "Sesja: licznik w pracowni",
     "concepts": "Dodatkowe · session_start i $_SESSION",

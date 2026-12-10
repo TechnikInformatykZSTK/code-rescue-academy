@@ -435,7 +435,7 @@
             view.innerHTML = '<section class="panel" aria-labelledby="view-heading">' + heading('Przykłady INF.03') +
                 '<p>Cztery autorskie zadania w stylu części praktycznej. Zacznij od polecenia, a po próbie porównaj swoją pracę z oczekiwanym wynikiem i rozwiązaniem.</p>' +
                 '<p class="muted">Cztery przykłady egzaminacyjne korzystają z bazy <code>pracownia_php</code> i pliku <code>polaczenie.php</code> z lekcji 11. Paczkę rozpakuj w <code>htdocs</code> i uruchamiaj przez <code>localhost</code>.</p>' +
-                cardsFor(practice.filter(example=>!example.bonus)) + '<h3>Na później: sesje i ciasteczka</h3>' +
+                cardsFor(practice.filter(example=>!example.bonus)) + '<h3>Na później: tekst w HTML, sesje i ciasteczka</h3>' +
                 cardsFor(practice.filter(example=>example.bonus)) + '<div class="actions">' + archive +
                 '<a class="action" href="' + to(16, 'laboratorium') + '">Pełny arkusz „Szkolna wypożyczalnia”</a></div></section>';
             return;
@@ -467,7 +467,7 @@
 
     function showMaterials() {
         view.innerHTML = '<section class="panel" aria-labelledby="view-heading">' + heading('Materiały do pobrania') +
-            '<div class="reading"><p>Rozpakuj pliki ucznia i skopiuj wybrany projekt do folderu <code>htdocs</code>. Przykłady z bazy uruchamiaj przez <code>localhost</code>. Sesje i ciasteczka z paczki przykładów wymagają tylko Apache.</p>' +
+            '<div class="reading"><p>Rozpakuj pliki ucznia i skopiuj wybrany projekt do folderu <code>htdocs</code>. Przykłady z bazy uruchamiaj przez <code>localhost</code>. Przykład z wyświetlaniem tekstu, sesje i ciasteczka z paczki przykładów wymagają tylko Apache.</p>' +
             '<ul><li><strong>Ćwiczenia</strong> · pierwsze skrypty PHP, plik do debugowania i baza <code>pracownia_php.sql</code>.</li>' +
             '<li><strong>Arkusz „Szkolna wypożyczalnia”</strong> · makieta, CSS, plik kwerend i baza <code>wypozyczalnia.sql</code>.</li></ul></div>' +
             '<div class="actions"><a class="action primary" href="Pliki_ucznia_PHP_INF03.zip" download>Pobierz pliki ucznia (ZIP)</a>' +
