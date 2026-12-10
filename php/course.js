@@ -3,6 +3,7 @@
 
     const groups = globalThis.PhpCourse;
     const lessons = groups.flatMap(group => group.lessons);
+    const coreLessons = lessons.filter(({id}) => id <= 16);
     const practice = globalThis.PhpPractice;
     const pageTitles = {
         start: 'Start PHP',
@@ -81,8 +82,8 @@
     }
 
     function updateCount() {
-        const completed = lessons.filter(({id}) => records[id] && isComplete(id, records[id])).length;
-        document.getElementById('completed-count').textContent = completed + ' / ' + lessons.length;
+        const completed = coreLessons.filter(({id}) => records[id] && isComplete(id, records[id])).length;
+        document.getElementById('completed-count').textContent = completed + ' / ' + coreLessons.length;
         for (const link of navigation.querySelectorAll('[data-lesson]')) {
             const id = Number(link.dataset.lesson);
             link.querySelector('.number-status').textContent = records[id] && isComplete(id, records[id]) ? '✓' : String(id).padStart(2, '0');
@@ -119,7 +120,7 @@
         const lesson = lessons[Number(match?.[1]) - 1];
         if (!lesson) return {page:'start'};
         const stage = match?.[2] ?? 'teoria';
-        const level = Number(match?.[3] ?? '1') - 1;
+        const level = Math.min(Number(match?.[3] ?? '1') - 1, Math.max(lesson.missions.length - 1, 0));
         return {lesson, stage, level};
     }
 
@@ -171,11 +172,11 @@
         const next = index < 3 ? '<a class="action" href="' + to(id, stages[index + 1][0]) + '">Dalej · ' + stages[index + 1][1] + '</a>' : '';
         const previousLesson = id > 1 ? '<a class="action" href="' + to(id - 1) + '">← Poprzednia lekcja</a>' :
             '<a class="action" href="#start">← Start PHP</a>';
-        const nextLesson = id < lessons.length ? '<a class="action primary" href="' + to(id + 1) + '">Następna lekcja →</a>' :
+        const nextLesson = id !== 16 && id < lessons.length ? '<a class="action primary" href="' + to(id + 1) + '">Następna lekcja →</a>' :
             '<a class="action primary" href="#postepy">Zobacz postępy</a>';
 
         view.innerHTML = '<section class="lesson-path" aria-label="Wybrana lekcja"><p class="eyebrow">' +
-            escape(group.toUpperCase()) + ' · LEKCJA ' + id + ' / ' + lessons.length + '</p><h2>' +
+            escape(group.toUpperCase()) + ' · LEKCJA ' + id + (id <= 16 ? ' / ' + coreLessons.length : '') + '</p><h2>' +
             escape(title) + '</h2>' + overview +
             (lesson.extra ? '<p class="optional-badge">Lekcja dodatkowa</p>' : '') +
             '<p class="book-link"><a href="' + escape(lesson.gitbook) + '" target="_blank" rel="noopener noreferrer">Czytaj dalej w GitBooku ↗</a></p>' +
@@ -260,46 +261,91 @@
     function mountEditor(files, area, data) {
         const mount = document.getElementById('editor-mount');
         mount.innerHTML = '<section class="editor-wrap" aria-labelledby="editor-title">' +
-            '<h3 id="editor-title">Edytor roboczy</h3><p class="muted">' + xamppNote + '</p>' +
-            (files.length > 1 ? '<p><label for="editor-file">Plik </label><select id="editor-file">' +
+            '<header class="editor-head"><div><p class="eyebrow">Pracownia PHP</p>' +
+            '<h3 id="editor-title">Edytor ćwiczenia</h3></div>' +
+            '<button type="button" class="editor-resize" id="resize-editor" aria-pressed="false">Powiększ edytor</button></header>' +
+            '<div class="editor-filebar">' +
+            (files.length > 1 ? '<label for="editor-file">Plik <select id="editor-file">' +
                 files.map((file, i) => '<option value="' + i + '">' + escape(file.name) + '</option>').join('') +
-                '</select></p>' : '<p><strong>' + escape(files[0].name) + '</strong></p>') +
-            '<textarea class="editor" id="code" aria-label="Kod wybranego pliku" maxlength="250000" wrap="off" spellcheck="false" autocapitalize="off"></textarea>' +
-            '<div class="actions"><button type="button" class="primary" id="save-file">Pobierz plik</button>' +
+                '</select></label>' : '<strong>' + escape(files[0].name) + '</strong>') +
+            '<span class="editor-lang" id="editor-lang"></span></div>' +
+            '<div class="editor-frame" id="editor-frame">' +
+            '<div class="editor-gutter" aria-hidden="true"><div id="editor-lines"></div></div>' +
+            '<div class="editor-stack"><div class="editor-backdrop" aria-hidden="true"><pre class="editor-paint" id="editor-paint"></pre></div>' +
+            '<textarea class="editor" id="code" aria-label="Kod wybranego pliku" aria-describedby="editor-hint" maxlength="250000" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></div></div>' +
+            '<div class="editor-footer"><div class="actions"><button type="button" class="primary" id="save-file">Pobierz plik</button>' +
             '<button type="button" id="copy-code">Kopiuj kod</button></div>' +
-            '<details class="editor-preview"><summary>Pokaż podgląd składni (bez uruchamiania)</summary>' +
-            '<pre tabindex="0" aria-label="Podgląd kodu"><code id="pretty-code"></code></pre></details>' +
-            '<p class="save-status" id="editor-status" role="status"></p></section>';
+            '<p class="save-status" id="editor-status" role="status"></p></div>' +
+            '<p class="muted editor-hint" id="editor-hint">Kod jest kolorowany w trakcie pisania. Kurs go nie uruchamia. ' + xamppNote + '</p></section>';
         const picker = document.getElementById('editor-file');
         const editor = document.getElementById('code');
+        const frame = document.getElementById('editor-frame');
         const status = document.getElementById('editor-status');
-        const detail = mount.querySelector('.editor-preview');
-        const pretty = document.getElementById('pretty-code');
-        const paint = () => {
-            if (detail.open) globalThis.PhpCodeView.render(pretty,editor.value,
-                /(?:\.sql|kwerendy\.txt)$/i.test(current().name) ? 'sql' : 'php');
-        };
-        detail.addEventListener('toggle',paint);
+        const pretty = document.getElementById('editor-paint');
+        const lines = document.getElementById('editor-lines');
+        const languageLabel = document.getElementById('editor-lang');
+        const resize = document.getElementById('resize-editor');
+        const downloadButton = document.getElementById('save-file');
         const current = () => files[Number(picker?.value ?? 0)];
         const key = () => area + ':' + current().name;
+        const language = () => /(?:\.sql|kwerendy\.txt)$/i.test(current().name) ? 'sql' :
+            /\.css$/i.test(current().name) ? 'css' : /\.html?$/i.test(current().name) ? 'html' :
+            /\.js$/i.test(current().name) ? 'js' : 'php';
+        const scroll = () => {
+            pretty.style.transform = 'translate(' + (-editor.scrollLeft) + 'px, ' + (-editor.scrollTop) + 'px)';
+            lines.style.transform = 'translateY(' + (-editor.scrollTop) + 'px)';
+        };
+        let paintedCount = 0;
+        let raf = 0;
+        const paint = () => {
+            raf = 0;
+            const source = editor.value;
+            // Keep the native textarea readable and responsive for very large pasted files.
+            const count = source.split('\n').length;
+            const active = source.length <= 24000 && count <= 2000;
+            frame.classList.toggle('has-highlight', active);
+            if (active) {
+                pretty.innerHTML = globalThis.PhpCodeView.editorMarkup(source,language());
+                if (paintedCount !== count) lines.textContent = Array.from({length:count}, (_, index) => index + 1).join('\n');
+                paintedCount = count;
+            } else {
+                pretty.replaceChildren();
+                lines.replaceChildren();
+                paintedCount = 0;
+            }
+            languageLabel.textContent = language().toUpperCase() + ' · ' + count + (count === 1 ? ' wiersz' : ' wierszy') +
+                (active ? '' : ' · duży plik');
+            scroll();
+        };
         const sync = () => {
             editor.value = data.drafts[key()] ?? current().content;
-            document.getElementById('save-file').textContent = 'Pobierz ' + current().name;
+            editor.setSelectionRange(0,0);
+            editor.scrollTop = editor.scrollLeft = 0;
+            downloadButton.textContent = 'Pobierz ' + current().name;
             status.textContent = canSave ? '' : inMemoryMessage;
             paint();
         };
         picker?.addEventListener('change', sync);
+        editor.addEventListener('scroll',scroll,{passive:true});
         editor.addEventListener('input', () => {
             data.drafts[key()] = editor.value;
-            status.textContent = save() ? 'Zapisano szkic w przeglądarce.' : inMemoryMessage;
-            paint();
+            const message = save() ? 'Zapisano szkic w przeglądarce.' : inMemoryMessage;
+            if (status.textContent !== message) status.textContent = message;
+            if (!raf) raf = requestAnimationFrame(paint);
         });
-        document.getElementById('save-file').addEventListener('click', () => download(current().name, editor.value));
+        resize.addEventListener('click', () => {
+            const expanded = mount.querySelector('.editor-wrap').classList.toggle('editor-expanded');
+            resize.setAttribute('aria-pressed',String(expanded));
+            resize.textContent = expanded ? 'Zmniejsz edytor' : 'Powiększ edytor';
+            scroll();
+        });
+        downloadButton.addEventListener('click', () => download(current().name, editor.value));
         document.getElementById('copy-code').addEventListener('click', async () => {
             try {
                 await navigator.clipboard.writeText(editor.value);
                 status.textContent = 'Kod skopiowany.';
             } catch {
+                editor.focus();
                 editor.select();
                 status.textContent = 'Kod zaznaczony. Skopiuj go skrótem Ctrl+C.';
             }
@@ -434,7 +480,7 @@
         if (!selected) {
             view.innerHTML = '<section class="panel" aria-labelledby="view-heading">' + heading('Przykłady INF.03') +
                 '<p>Cztery autorskie zadania w stylu części praktycznej. Zacznij od polecenia, a po próbie porównaj swoją pracę z oczekiwanym wynikiem i rozwiązaniem.</p>' +
-                '<p class="muted">Cztery przykłady egzaminacyjne korzystają z bazy <code>pracownia_php</code> i pliku <code>polaczenie.php</code> z lekcji 11. Paczkę rozpakuj w <code>htdocs</code> i uruchamiaj przez <code>localhost</code>.</p>' +
+                '<p class="muted">Cztery przykłady egzaminacyjne korzystają z bazy <code>pracownia_php</code>. W każdym pliku pokazano pełne połączenie z bazą. Paczkę rozpakuj w <code>htdocs</code> i uruchamiaj przez <code>localhost</code>.</p>' +
                 cardsFor(practice.filter(example=>!example.bonus)) + '<h3>Na później: tekst w HTML, sesje i ciasteczka</h3>' +
                 cardsFor(practice.filter(example=>example.bonus)) + '<div class="actions">' + archive +
                 '<a class="action" href="' + to(16, 'laboratorium') + '">Pełny arkusz „Szkolna wypożyczalnia”</a></div></section>';

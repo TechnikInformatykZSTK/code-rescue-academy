@@ -695,8 +695,8 @@ globalThis.PhpCourse = [
         "group": "PHP i bazy danych",
         "title": "Import SQL i połączenie z bazą",
         "overview": "<p><strong>Cel:</strong> Zaimportujesz bazę i połączysz z nią skrypt proceduralnie.</p>",
-        "theory": "<h3>Co musisz wiedzieć</h3><ol><li>Uruchom Apache i MySQL w XAMPP. W phpMyAdmin utwórz bazę <code>pracownia_php</code>, wybierz ją i zaimportuj <code>pracownia_php.sql</code> z paczki dla ucznia.</li><li><code>mysqli_connect()</code> potrzebuje adresu serwera, użytkownika, hasła i nazwy bazy. <code>root</code> bez hasła jest tutaj przykładem lokalnej konfiguracji ćwiczeniowej.</li><li><code>mysqli_set_charset()</code> ustawia kodowanie połączenia. Zamknij połączenie po ostatniej operacji na bazie.</li></ol><h3>Przykład · polaczenie.php</h3><pre><code class=\"language-php\">&lt;?php\n$db = mysqli_connect(&#39;localhost&#39;, &#39;root&#39;, &#39;&#39;, &#39;pracownia_php&#39;);\nmysqli_set_charset($db, &#39;utf8mb4&#39;);\n</code></pre>",
-        "lab": "<h3>Jedno ćwiczenie, jeden wynik</h3><ol><li>Zapisz oba pliki z przykładu w jednym katalogu. Otwórz <code>sprawdz_baze.php</code>.</li><li>Sprawdź, czy w phpMyAdmin istnieje tabela <code>warsztaty</code>. Jeśli jest błąd połączenia, porównaj nazwę bazy i sprawdź, czy MySQL działa.</li></ol><p class=\"note\"><strong>Sprawdź wynik:</strong> Strona pokazuje „Połączenie działa”. Sam plik <code>polaczenie.php</code> nic nie powinien wypisywać.</p>",
+        "theory": "<h3>Co musisz wiedzieć</h3><ol><li>Uruchom Apache i MySQL w XAMPP. W phpMyAdmin utwórz bazę <code>pracownia_php</code>, wybierz ją i zaimportuj <code>pracownia_php.sql</code>. Plik SQL znajdziesz w materiałach kursu.</li><li><code>mysqli_connect(adres, użytkownik, hasło, baza)</code> otwiera połączenie. W lokalnym XAMPP zwykle jest to <code>localhost</code>, <code>root</code> i puste hasło. Wpisz własne dane, jeśli pracujesz na szkolnym serwerze.</li><li><code>mysqli_set_charset($db, &#39;utf8mb4&#39;)</code> ustawia kodowanie połączenia, a <code>mysqli_close($db)</code> je zamyka. Wszystko jest w jednym pliku.</li></ol><h3>Przykład · sprawdz_baze.php</h3><pre><code class=\"language-php\">&lt;?php\n$db = mysqli_connect(&#39;localhost&#39;, &#39;root&#39;, &#39;&#39;, &#39;pracownia_php&#39;);\nmysqli_set_charset($db, &#39;utf8mb4&#39;);\n\necho &#39;Połączenie działa&#39;;\nmysqli_close($db);\n</code></pre>",
+        "lab": "<h3>Jedno ćwiczenie, jeden wynik</h3><ol><li>Zapisz <code>sprawdz_baze.php</code> i otwórz go przez <code>localhost</code>.</li><li>Sprawdź w phpMyAdmin, czy baza zawiera tabelę <code>warsztaty</code>. Jeśli wystąpi błąd, sprawdź nazwę bazy, adres, dane konta i czy działa MySQL.</li></ol><p class=\"note\"><strong>Sprawdź wynik:</strong> Strona pokazuje „Połączenie działa”.</p>",
         "quiz": [
           {
             "prompt": "Czy samo uruchomienie Apache wystarczy do odczytu danych z lokalnej bazy w tym ćwiczeniu?",
@@ -719,55 +719,39 @@ globalThis.PhpCourse = [
         "missions": [
           {
             "label": "Podstawowy",
-            "brief": "Uzupełnij nazwę bazy w czwartym argumencie <code>mysqli_connect</code>. Test z pliku <code>sprawdz_baze.php</code> ma wyświetlić <code>Połączenie działa</code>.",
+            "brief": "Wpisz właściwą nazwę bazy w czwartym argumencie <code>mysqli_connect</code>.",
             "files": [
               {
-                "name": "polaczenie.php",
-                "content": "<?php\n$db = mysqli_connect('localhost', 'root', '', '');\nmysqli_set_charset($db, 'utf8mb4');\n"
-              },
-              {
                 "name": "sprawdz_baze.php",
-                "content": "<?php\nrequire __DIR__ . '/polaczenie.php';\n\necho 'Połączenie działa';\nmysqli_close($db);\n"
+                "content": "<?php\n$db = mysqli_connect('localhost', 'root', '', '');\nmysqli_set_charset($db, 'utf8mb4');\n\necho 'Połączenie działa';\nmysqli_close($db);\n"
               }
             ]
           },
           {
             "label": "Średni",
-            "brief": "Masz cztery warsztaty w phpMyAdmin, ale skrypt łączy się z bazą <code>pracownia</code>. Przywróć zgodność nazw, korzystając z nazwy utworzonej w kroku 2. Sprawdź efekt z poprawną i błędną nazwą.",
+            "brief": "Popraw nazwę bazy <code>pracownia</code> na tę przygotowaną w phpMyAdmin. Sprawdź efekt z błędną i z poprawną nazwą.",
             "files": [
               {
-                "name": "polaczenie.php",
-                "content": "<?php\n$db = mysqli_connect('localhost', 'root', '', 'pracownia');\nmysqli_set_charset($db, 'utf8mb4');\n"
-              },
-              {
                 "name": "sprawdz_baze.php",
-                "content": "<?php\nrequire __DIR__ . '/polaczenie.php';\n\necho 'Połączenie działa';\nmysqli_close($db);\n"
+                "content": "<?php\n$db = mysqli_connect('localhost', 'root', '', 'pracownia');\nmysqli_set_charset($db, 'utf8mb4');\n\necho 'Połączenie działa';\nmysqli_close($db);\n"
               }
             ]
           },
           {
             "label": "Trudny",
-            "brief": "Utwórz plik <code>stan_bazy.php</code>, dołącz wspólne połączenie i wykonaj <code>SELECT 1 AS stan</code> przez <code>mysqli_query</code>. Odczytaj pierwszy wiersz przez <code>mysqli_fetch_assoc</code> i pokaż <code>Stan: 1</code>. Zamknij połączenie.",
+            "brief": "Wykonaj <code>SELECT 1 AS stan</code> przez <code>mysqli_query()</code>. Odczytaj wartość przez <code>mysqli_fetch_assoc()</code> i wypisz „Stan: 1”.",
             "files": [
               {
-                "name": "polaczenie.php",
-                "content": "<?php\n$db = mysqli_connect('localhost', 'root', '', 'pracownia_php');\nmysqli_set_charset($db, 'utf8mb4');\n"
-              },
-              {
                 "name": "stan_bazy.php",
-                "content": "<?php\nrequire __DIR__ . '/polaczenie.php';\n\n// Wykonaj SELECT 1 AS stan i wypisz wartość.\n"
+                "content": "<?php\n$db = mysqli_connect('localhost', 'root', '', 'pracownia_php');\nmysqli_set_charset($db, 'utf8mb4');\n\n// Tu wykonaj SELECT i wypisz wynik.\nmysqli_close($db);\n"
               }
             ]
           }
         ],
         "examples": [
           {
-            "name": "polaczenie.php",
-            "content": "<?php\n$db = mysqli_connect('localhost', 'root', '', 'pracownia_php');\nmysqli_set_charset($db, 'utf8mb4');\n"
-          },
-          {
             "name": "sprawdz_baze.php",
-            "content": "<?php\nrequire __DIR__ . '/polaczenie.php';\n\necho 'Połączenie działa';\nmysqli_close($db);\n"
+            "content": "<?php\n$db = mysqli_connect('localhost', 'root', '', 'pracownia_php');\nmysqli_set_charset($db, 'utf8mb4');\n\necho 'Połączenie działa';\nmysqli_close($db);\n"
           }
         ],
         "gitbook": "https://zstk.gitbook.io/technik-informatyk-inf.03/lekcja-6-polaczenie-z-mysql",
@@ -778,7 +762,7 @@ globalThis.PhpCourse = [
         "group": "PHP i bazy danych",
         "title": "SELECT i generowanie listy wyników",
         "overview": "<p><strong>Cel:</strong> Pobierzesz rekordy i pokażesz je jako listę lub tabelę.</p>",
-        "theory": "<h3>Co musisz wiedzieć</h3><ol><li>Najpierw wykonaj SELECT w phpMyAdmin. To samo zapytanie przekaż do <code>mysqli_query()</code> i zapisz wynik, np. w <code>$wynik</code>.</li><li><code>mysqli_fetch_assoc()</code> w pętli <code>while</code> pobiera po jednym rekordzie. <code>$wiersz['tytul']</code> odczytuje kolumnę z rekordu.</li><li>Nagłówki tabeli i znacznik <code>&lt;tbody&gt;</code> wypisz raz. Każdy obrót pętli ma utworzyć jeden <code>&lt;tr&gt;</code>. W liście odpowiednikiem wiersza jest <code>&lt;li&gt;</code>.</li></ol><h3>Przykład · tabela_warsztatow.php</h3><pre><code class=\"language-php\">&lt;?php\nrequire __DIR__ . &#39;/polaczenie.php&#39;;\n\n$sql = &#39;SELECT tytul, miejsca\n        FROM warsztaty\n        WHERE aktywny = 1\n        ORDER BY miejsca DESC, tytul ASC&#39;;\n$wynik = mysqli_query($db, $sql);\n?&gt;\n&lt;!DOCTYPE html&gt;\n&lt;html lang=&quot;pl&quot;&gt;\n&lt;head&gt;\n    &lt;meta charset=&quot;UTF-8&quot;&gt;\n    &lt;title&gt;Wolne miejsca&lt;/title&gt;\n&lt;/head&gt;\n&lt;body&gt;\n&lt;h1&gt;Aktywne warsztaty&lt;/h1&gt;\n&lt;table&gt;\n    &lt;caption&gt;Liczba miejsc według warsztatu&lt;/caption&gt;\n    &lt;thead&gt;\n        &lt;tr&gt;\n            &lt;th scope=&quot;col&quot;&gt;Warsztat&lt;/th&gt;\n            &lt;th scope=&quot;col&quot;&gt;Miejsca&lt;/th&gt;\n        &lt;/tr&gt;\n    &lt;/thead&gt;\n    &lt;tbody&gt;\n        &lt;?php\n        while ($wiersz = mysqli_fetch_assoc($wynik)) {\n            echo &#39;&lt;tr&gt;&#39;;\n            echo &#39;&lt;td&gt;&#39; . htmlspecialchars($wiersz[&#39;tytul&#39;]) . &#39;&lt;/td&gt;&#39;;\n            echo &#39;&lt;td&gt;&#39; . $wiersz[&#39;miejsca&#39;] . &#39;&lt;/td&gt;&#39;;\n            echo &#39;&lt;/tr&gt;&#39;;\n        }\n        ?&gt;\n    &lt;/tbody&gt;\n&lt;/table&gt;\n&lt;?php if (mysqli_num_rows($wynik) === 0): ?&gt;\n    &lt;p&gt;Brak aktywnych warsztatów.&lt;/p&gt;\n&lt;?php endif; ?&gt;\n&lt;/body&gt;\n&lt;/html&gt;\n&lt;?php\nmysqli_free_result($wynik);\nmysqli_close($db);\n</code></pre><p>W Laboratorium jest też wariant listy. Zobacz, co zmienia się w HTML, a co w PHP pozostaje takie samo. <a href=\"https://zstk.gitbook.io/technik-informatyk-inf.03/lekcja-8-formularze-w-php/prezentacja-danych-w-postaci-listy-i-tabeli\">GitBook: lista a tabela</a>.</p>",
+        "theory": "<h3>Co musisz wiedzieć</h3><ol><li>Najpierw wykonaj SELECT w phpMyAdmin. To samo zapytanie przekaż do <code>mysqli_query()</code> i zapisz wynik, np. w <code>$wynik</code>.</li><li><code>mysqli_fetch_assoc()</code> w pętli <code>while</code> pobiera po jednym rekordzie. <code>$wiersz['tytul']</code> odczytuje kolumnę z rekordu.</li><li>Nagłówki tabeli i znacznik <code>&lt;tbody&gt;</code> wypisz raz. Każdy obrót pętli ma utworzyć jeden <code>&lt;tr&gt;</code>. W liście odpowiednikiem wiersza jest <code>&lt;li&gt;</code>.</li></ol><p>Na INF.03 zacznij od <code>mysqli_fetch_assoc($wynik)</code> i kluczy takich jak <code>$wiersz[&#39;tytul&#39;]</code>. Pozostałe sposoby porównasz w <a href=\"#lekcja-17/teoria\">lekcji 17: Odczyt rekordów</a>.</p><h3>Przykład · tabela_warsztatow.php</h3><pre><code class=\"language-php\">&lt;?php\n$db = mysqli_connect(&#39;localhost&#39;, &#39;root&#39;, &#39;&#39;, &#39;pracownia_php&#39;);\nmysqli_set_charset($db, &#39;utf8mb4&#39;);\n\n$sql = &#39;SELECT tytul, miejsca\n        FROM warsztaty\n        WHERE aktywny = 1\n        ORDER BY miejsca DESC, tytul ASC&#39;;\n$wynik = mysqli_query($db, $sql);\n?&gt;\n&lt;!DOCTYPE html&gt;\n&lt;html lang=&quot;pl&quot;&gt;\n&lt;head&gt;\n    &lt;meta charset=&quot;UTF-8&quot;&gt;\n    &lt;title&gt;Wolne miejsca&lt;/title&gt;\n&lt;/head&gt;\n&lt;body&gt;\n&lt;h1&gt;Aktywne warsztaty&lt;/h1&gt;\n&lt;table&gt;\n    &lt;caption&gt;Liczba miejsc według warsztatu&lt;/caption&gt;\n    &lt;thead&gt;\n        &lt;tr&gt;\n            &lt;th scope=&quot;col&quot;&gt;Warsztat&lt;/th&gt;\n            &lt;th scope=&quot;col&quot;&gt;Miejsca&lt;/th&gt;\n        &lt;/tr&gt;\n    &lt;/thead&gt;\n    &lt;tbody&gt;\n        &lt;?php\n        while ($wiersz = mysqli_fetch_assoc($wynik)) {\n            echo &#39;&lt;tr&gt;&#39;;\n            echo &#39;&lt;td&gt;&#39; . htmlspecialchars($wiersz[&#39;tytul&#39;]) . &#39;&lt;/td&gt;&#39;;\n            echo &#39;&lt;td&gt;&#39; . $wiersz[&#39;miejsca&#39;] . &#39;&lt;/td&gt;&#39;;\n            echo &#39;&lt;/tr&gt;&#39;;\n        }\n        ?&gt;\n    &lt;/tbody&gt;\n&lt;/table&gt;\n&lt;?php if (mysqli_num_rows($wynik) === 0): ?&gt;\n    &lt;p&gt;Brak aktywnych warsztatów.&lt;/p&gt;\n&lt;?php endif; ?&gt;\n&lt;/body&gt;\n&lt;/html&gt;\n&lt;?php\nmysqli_free_result($wynik);\nmysqli_close($db);\n</code></pre><p>W Laboratorium jest też wariant listy. Zobacz, co zmienia się w HTML, a co w PHP pozostaje takie samo. <a href=\"https://zstk.gitbook.io/technik-informatyk-inf.03/lekcja-8-formularze-w-php/prezentacja-danych-w-postaci-listy-i-tabeli\">GitBook: lista a tabela</a>.</p>",
         "lab": "<h3>Jedno ćwiczenie, jeden wynik</h3><ol><li>Po lekcji 11 uruchom <code>tabela_warsztatow.php</code>. Porównaj ją z <code>lista.php</code>.</li><li>Zmień sortowanie na rosnące według liczby miejsc. Jeśli liczby są równe, posortuj po tytule.</li></ol><p class=\"note\"><strong>Sprawdź wynik:</strong> Pojawiają się trzy aktywne warsztaty: po zmianie kolejno Lutowanie podstawowe (8), Modelowanie 3D (10), Robot mobilny (12).</p>",
         "quiz": [
           {
@@ -807,7 +791,7 @@ globalThis.PhpCourse = [
             "files": [
               {
                 "name": "lista.php",
-                "content": "<?php\nrequire __DIR__ . '/polaczenie.php';\n\n$sql = 'SELECT tytul, miejsca\n        FROM warsztaty\n        WHERE aktywny = 1\n        ORDER BY tytul';\n$wynik = mysqli_query($db, $sql);\n\nif (mysqli_num_rows($wynik) === 0) {\n    echo '<p>Brak warsztatów.</p>';\n} else {\n    echo '<ul>';\n    while ($wiersz = mysqli_fetch_assoc($wynik)) {\n        $tytul = htmlspecialchars($wiersz['tytul'], ENT_QUOTES, 'UTF-8');\n        echo '<li>' . $tytul . ' — ' . $wiersz['miejsca'] . '</li>';\n    }\n    echo '</ul>';\n}\nmysqli_free_result($wynik);\nmysqli_close($db);\n"
+                "content": "<?php\n$db = mysqli_connect('localhost', 'root', '', 'pracownia_php');\nmysqli_set_charset($db, 'utf8mb4');\n\n$sql = 'SELECT tytul, miejsca\n        FROM warsztaty\n        WHERE aktywny = 1\n        ORDER BY tytul';\n$wynik = mysqli_query($db, $sql);\n\nif (mysqli_num_rows($wynik) === 0) {\n    echo '<p>Brak warsztatów.</p>';\n} else {\n    echo '<ul>';\n    while ($wiersz = mysqli_fetch_assoc($wynik)) {\n        $tytul = htmlspecialchars($wiersz['tytul'], ENT_QUOTES, 'UTF-8');\n        echo '<li>' . $tytul . ' — ' . $wiersz['miejsca'] . '</li>';\n    }\n    echo '</ul>';\n}\nmysqli_free_result($wynik);\nmysqli_close($db);\n"
               }
             ]
           },
@@ -817,7 +801,7 @@ globalThis.PhpCourse = [
             "files": [
               {
                 "name": "lista.php",
-                "content": "<?php\nrequire __DIR__ . '/polaczenie.php';\n\n$sql = 'SELECT tytul AS nazwa, miejsca\n        FROM warsztaty\n        WHERE aktywny = 1\n        ORDER BY tytul';\n$wynik = mysqli_query($db, $sql);\n\nif (mysqli_num_rows($wynik) === 0) {\n    echo '<p>Brak warsztatów.</p>';\n} else {\n    echo '<ul>';\n    while ($wiersz = mysqli_fetch_assoc($wynik)) {\n        $tytul = htmlspecialchars($wiersz['tytul'], ENT_QUOTES, 'UTF-8');\n        echo '<li>' . $tytul . ' — ' . $wiersz['miejsca'] . '</li>';\n    }\n    echo '</ul>';\n}\nmysqli_free_result($wynik);\nmysqli_close($db);\n"
+                "content": "<?php\n$db = mysqli_connect('localhost', 'root', '', 'pracownia_php');\nmysqli_set_charset($db, 'utf8mb4');\n\n$sql = 'SELECT tytul AS nazwa, miejsca\n        FROM warsztaty\n        WHERE aktywny = 1\n        ORDER BY tytul';\n$wynik = mysqli_query($db, $sql);\n\nif (mysqli_num_rows($wynik) === 0) {\n    echo '<p>Brak warsztatów.</p>';\n} else {\n    echo '<ul>';\n    while ($wiersz = mysqli_fetch_assoc($wynik)) {\n        $tytul = htmlspecialchars($wiersz['tytul'], ENT_QUOTES, 'UTF-8');\n        echo '<li>' . $tytul . ' — ' . $wiersz['miejsca'] . '</li>';\n    }\n    echo '</ul>';\n}\nmysqli_free_result($wynik);\nmysqli_close($db);\n"
               }
             ]
           },
@@ -827,7 +811,7 @@ globalThis.PhpCourse = [
             "files": [
               {
                 "name": "lista.php",
-                "content": "<?php\nrequire __DIR__ . '/polaczenie.php';\n\n$sql = 'SELECT tytul, miejsca\n        FROM warsztaty\n        WHERE aktywny = 1\n        ORDER BY tytul';\n$wynik = mysqli_query($db, $sql);\n\nif (mysqli_num_rows($wynik) === 0) {\n    echo '<p>Brak warsztatów.</p>';\n} else {\n    echo '<ul>';\n    while ($wiersz = mysqli_fetch_assoc($wynik)) {\n        $tytul = htmlspecialchars($wiersz['tytul'], ENT_QUOTES, 'UTF-8');\n        echo '<li>' . $tytul . ' — ' . $wiersz['miejsca'] . '</li>';\n    }\n    echo '</ul>';\n}\nmysqli_free_result($wynik);\nmysqli_close($db);\n"
+                "content": "<?php\n$db = mysqli_connect('localhost', 'root', '', 'pracownia_php');\nmysqli_set_charset($db, 'utf8mb4');\n\n$sql = 'SELECT tytul, miejsca\n        FROM warsztaty\n        WHERE aktywny = 1\n        ORDER BY tytul';\n$wynik = mysqli_query($db, $sql);\n\nif (mysqli_num_rows($wynik) === 0) {\n    echo '<p>Brak warsztatów.</p>';\n} else {\n    echo '<ul>';\n    while ($wiersz = mysqli_fetch_assoc($wynik)) {\n        $tytul = htmlspecialchars($wiersz['tytul'], ENT_QUOTES, 'UTF-8');\n        echo '<li>' . $tytul . ' — ' . $wiersz['miejsca'] . '</li>';\n    }\n    echo '</ul>';\n}\nmysqli_free_result($wynik);\nmysqli_close($db);\n"
               }
             ]
           }
@@ -835,11 +819,11 @@ globalThis.PhpCourse = [
         "examples": [
           {
             "name": "tabela_warsztatow.php",
-            "content": "<?php\nrequire __DIR__ . '/polaczenie.php';\n\n$sql = 'SELECT tytul, miejsca\n        FROM warsztaty\n        WHERE aktywny = 1\n        ORDER BY miejsca DESC, tytul ASC';\n$wynik = mysqli_query($db, $sql);\n?>\n<!DOCTYPE html>\n<html lang=\"pl\">\n<head>\n    <meta charset=\"UTF-8\">\n    <title>Wolne miejsca</title>\n</head>\n<body>\n<h1>Aktywne warsztaty</h1>\n<table>\n    <caption>Liczba miejsc według warsztatu</caption>\n    <thead>\n        <tr>\n            <th scope=\"col\">Warsztat</th>\n            <th scope=\"col\">Miejsca</th>\n        </tr>\n    </thead>\n    <tbody>\n        <?php\n        while ($wiersz = mysqli_fetch_assoc($wynik)) {\n            echo '<tr>';\n            echo '<td>' . htmlspecialchars($wiersz['tytul']) . '</td>';\n            echo '<td>' . $wiersz['miejsca'] . '</td>';\n            echo '</tr>';\n        }\n        ?>\n    </tbody>\n</table>\n<?php if (mysqli_num_rows($wynik) === 0): ?>\n    <p>Brak aktywnych warsztatów.</p>\n<?php endif; ?>\n</body>\n</html>\n<?php\nmysqli_free_result($wynik);\nmysqli_close($db);\n"
+            "content": "<?php\n$db = mysqli_connect('localhost', 'root', '', 'pracownia_php');\nmysqli_set_charset($db, 'utf8mb4');\n\n$sql = 'SELECT tytul, miejsca\n        FROM warsztaty\n        WHERE aktywny = 1\n        ORDER BY miejsca DESC, tytul ASC';\n$wynik = mysqli_query($db, $sql);\n?>\n<!DOCTYPE html>\n<html lang=\"pl\">\n<head>\n    <meta charset=\"UTF-8\">\n    <title>Wolne miejsca</title>\n</head>\n<body>\n<h1>Aktywne warsztaty</h1>\n<table>\n    <caption>Liczba miejsc według warsztatu</caption>\n    <thead>\n        <tr>\n            <th scope=\"col\">Warsztat</th>\n            <th scope=\"col\">Miejsca</th>\n        </tr>\n    </thead>\n    <tbody>\n        <?php\n        while ($wiersz = mysqli_fetch_assoc($wynik)) {\n            echo '<tr>';\n            echo '<td>' . htmlspecialchars($wiersz['tytul']) . '</td>';\n            echo '<td>' . $wiersz['miejsca'] . '</td>';\n            echo '</tr>';\n        }\n        ?>\n    </tbody>\n</table>\n<?php if (mysqli_num_rows($wynik) === 0): ?>\n    <p>Brak aktywnych warsztatów.</p>\n<?php endif; ?>\n</body>\n</html>\n<?php\nmysqli_free_result($wynik);\nmysqli_close($db);\n"
           },
           {
             "name": "lista.php",
-            "content": "<?php\nrequire __DIR__ . '/polaczenie.php';\n\n$sql = 'SELECT tytul, miejsca\n        FROM warsztaty\n        WHERE aktywny = 1\n        ORDER BY tytul';\n$wynik = mysqli_query($db, $sql);\n\nif (mysqli_num_rows($wynik) === 0) {\n    echo '<p>Brak warsztatów.</p>';\n} else {\n    echo '<ul>';\n    while ($wiersz = mysqli_fetch_assoc($wynik)) {\n        $tytul = htmlspecialchars($wiersz['tytul'], ENT_QUOTES, 'UTF-8');\n        echo '<li>' . $tytul . ' — ' . $wiersz['miejsca'] . '</li>';\n    }\n    echo '</ul>';\n}\nmysqli_free_result($wynik);\nmysqli_close($db);\n"
+            "content": "<?php\n$db = mysqli_connect('localhost', 'root', '', 'pracownia_php');\nmysqli_set_charset($db, 'utf8mb4');\n\n$sql = 'SELECT tytul, miejsca\n        FROM warsztaty\n        WHERE aktywny = 1\n        ORDER BY tytul';\n$wynik = mysqli_query($db, $sql);\n\nif (mysqli_num_rows($wynik) === 0) {\n    echo '<p>Brak warsztatów.</p>';\n} else {\n    echo '<ul>';\n    while ($wiersz = mysqli_fetch_assoc($wynik)) {\n        $tytul = htmlspecialchars($wiersz['tytul'], ENT_QUOTES, 'UTF-8');\n        echo '<li>' . $tytul . ' — ' . $wiersz['miejsca'] . '</li>';\n    }\n    echo '</ul>';\n}\nmysqli_free_result($wynik);\nmysqli_close($db);\n"
           }
         ],
         "gitbook": "https://zstk.gitbook.io/technik-informatyk-inf.03/lekcja-7-wysylanie-zapytan-sql-do-bazy-danych",
@@ -850,7 +834,7 @@ globalThis.PhpCourse = [
         "group": "PHP i bazy danych",
         "title": "Filtrowanie warsztatów formularzem GET",
         "overview": "<p><strong>Cel:</strong> Przefiltrujesz wyniki SELECT na podstawie formularza GET.</p>",
-        "theory": "<h3>Co musisz wiedzieć</h3><ol><li>Pole <code>kategoria</code> trafia do GET. Odczytaj je jako liczbę całkowitą i użyj tylko wtedy, gdy jest prawidłowe.</li><li>Warunek <code>AND kategoria_id = …</code> dopisujesz przed <code>ORDER BY</code>. Bez wybranego filtra zapytanie pokazuje wszystkie aktywne warsztaty.</li></ol><h3>Przykład · kategorie_warsztatow.php</h3><pre><code class=\"language-php\">&lt;form method=&quot;get&quot;&gt;\n    &lt;label&gt;Kategoria\n        &lt;select name=&quot;kategoria&quot;&gt;\n            &lt;option value=&quot;1&quot;&gt;Robotyka&lt;/option&gt;\n            &lt;option value=&quot;2&quot;&gt;Projektowanie&lt;/option&gt;\n            &lt;option value=&quot;3&quot;&gt;Elektronika&lt;/option&gt;\n        &lt;/select&gt;\n    &lt;/label&gt;\n    &lt;button&gt;Pokaż&lt;/button&gt;\n&lt;/form&gt;\n&lt;?php\nrequire __DIR__ . &#39;/polaczenie.php&#39;;\n$sql = &quot;SELECT tytul, miejsca FROM warsztaty WHERE aktywny = 1&quot;;\nif (isset($_GET[&#39;kategoria&#39;])) {\n    $id = filter_input(INPUT_GET, &#39;kategoria&#39;, FILTER_VALIDATE_INT);\n    if ($id === false || $id === null || $id &lt; 1) {\n        exit(&#39;Nieprawidłowa kategoria.&#39;);\n    }\n    $sql .= &quot; AND kategoria_id = &quot; . $id;\n}\n$sql .= &quot; ORDER BY id&quot;;\n$wynik = mysqli_query($db, $sql);\nwhile ($wiersz = mysqli_fetch_assoc($wynik)) {\n    echo &#39;&lt;p&gt;&#39; . htmlspecialchars($wiersz[&#39;tytul&#39;]) . &#39; — &#39; . $wiersz[&#39;miejsca&#39;] . &#39;&lt;/p&gt;&#39;;\n}\nif (mysqli_num_rows($wynik) === 0) {\n    echo &#39;Brak warsztatów w tej kategorii.&#39;;\n}\nmysqli_close($db);\n</code></pre><p>Inny wariant egzaminacyjny: <a href=\"https://zstk.gitbook.io/technik-informatyk-inf.03/lekcja-11-dynamiczna-lista-odnosniki-get-i-obrazy-z-bazy-danych\">GitBook: link z ID do strony szczegółów</a>.</p>",
+        "theory": "<h3>Co musisz wiedzieć</h3><ol><li>Pole <code>kategoria</code> trafia do GET. Odczytaj je jako liczbę całkowitą i użyj tylko wtedy, gdy jest prawidłowe.</li><li>Warunek <code>AND kategoria_id = …</code> dopisujesz przed <code>ORDER BY</code>. Bez wybranego filtra zapytanie pokazuje wszystkie aktywne warsztaty.</li></ol><h3>Przykład · kategorie_warsztatow.php</h3><pre><code class=\"language-php\">&lt;form method=&quot;get&quot;&gt;\n    &lt;label&gt;Kategoria\n        &lt;select name=&quot;kategoria&quot;&gt;\n            &lt;option value=&quot;1&quot;&gt;Robotyka&lt;/option&gt;\n            &lt;option value=&quot;2&quot;&gt;Projektowanie&lt;/option&gt;\n            &lt;option value=&quot;3&quot;&gt;Elektronika&lt;/option&gt;\n        &lt;/select&gt;\n    &lt;/label&gt;\n    &lt;button&gt;Pokaż&lt;/button&gt;\n&lt;/form&gt;\n&lt;?php\n$db = mysqli_connect(&#39;localhost&#39;, &#39;root&#39;, &#39;&#39;, &#39;pracownia_php&#39;);\nmysqli_set_charset($db, &#39;utf8mb4&#39;);\n$sql = &quot;SELECT tytul, miejsca FROM warsztaty WHERE aktywny = 1&quot;;\nif (isset($_GET[&#39;kategoria&#39;])) {\n    $id = filter_input(INPUT_GET, &#39;kategoria&#39;, FILTER_VALIDATE_INT);\n    if ($id === false || $id === null || $id &lt; 1) {\n        exit(&#39;Nieprawidłowa kategoria.&#39;);\n    }\n    $sql .= &quot; AND kategoria_id = &quot; . $id;\n}\n$sql .= &quot; ORDER BY id&quot;;\n$wynik = mysqli_query($db, $sql);\nwhile ($wiersz = mysqli_fetch_assoc($wynik)) {\n    echo &#39;&lt;p&gt;&#39; . htmlspecialchars($wiersz[&#39;tytul&#39;]) . &#39; — &#39; . $wiersz[&#39;miejsca&#39;] . &#39;&lt;/p&gt;&#39;;\n}\nif (mysqli_num_rows($wynik) === 0) {\n    echo &#39;Brak warsztatów w tej kategorii.&#39;;\n}\nmysqli_close($db);\n</code></pre><p>Inny wariant egzaminacyjny: <a href=\"https://zstk.gitbook.io/technik-informatyk-inf.03/lekcja-11-dynamiczna-lista-odnosniki-get-i-obrazy-z-bazy-danych\">GitBook: link z ID do strony szczegółów</a>.</p>",
         "lab": "<h3>Jedno ćwiczenie, jeden wynik</h3><ol><li>Otwórz <code>kategorie_warsztatow.php</code>. Sprawdź pierwsze wejście i wybierz „Projektowanie”.</li><li>Dodaj opcję resetu jako odnośnik do tego samego pliku bez parametrów. Sprawdź jeszcze <code>?kategoria=abc</code>.</li></ol><p class=\"note\"><strong>Sprawdź wynik:</strong> Pierwsze wejście i reset pokazują trzy pozycje; Projektowanie daje „Modelowanie 3D”; tekst zamiast ID daje komunikat błędu.</p>",
         "quiz": [
           {
@@ -877,7 +861,7 @@ globalThis.PhpCourse = [
             "files": [
               {
                 "name": "kategorie_warsztatow.php",
-                "content": "<form method=\"get\">\n    <label>Kategoria\n        <select name=\"\">\n            <option value=\"1\">Robotyka</option>\n            <option value=\"2\">Projektowanie</option>\n            <option value=\"3\">Elektronika</option>\n        </select>\n    </label>\n    <button>Pokaż</button>\n</form>\n<?php\nrequire 'polaczenie.php';\n$sql = \"SELECT tytul, miejsca FROM warsztaty WHERE aktywny = 1\";\nif (isset($_GET['kategoria'])) {\n    $id = filter_input(INPUT_GET, 'kategoria', FILTER_VALIDATE_INT);\n    if (!$id || $id < 1) {\n        exit('Nieprawidłowa kategoria.');\n    }\n    $sql .= \" AND kategoria_id = \" . $id;\n}\n$sql .= \" ORDER BY id\";\n$wynik = mysqli_query($db, $sql);\nwhile ($wiersz = mysqli_fetch_assoc($wynik)) {\n    echo '<p>' . htmlspecialchars($wiersz['tytul']) . ' — ' . $wiersz['miejsca'] . '</p>';\n}\nif (mysqli_num_rows($wynik) == 0) {\n    echo 'Brak warsztatów w tej kategorii.';\n}\nmysqli_close($db);\n"
+                "content": "<form method=\"get\">\n    <label>Kategoria\n        <select name=\"\">\n            <option value=\"1\">Robotyka</option>\n            <option value=\"2\">Projektowanie</option>\n            <option value=\"3\">Elektronika</option>\n        </select>\n    </label>\n    <button>Pokaż</button>\n</form>\n<?php\n$db = mysqli_connect('localhost', 'root', '', 'pracownia_php');\nmysqli_set_charset($db, 'utf8mb4');\n$sql = \"SELECT tytul, miejsca FROM warsztaty WHERE aktywny = 1\";\nif (isset($_GET['kategoria'])) {\n    $id = filter_input(INPUT_GET, 'kategoria', FILTER_VALIDATE_INT);\n    if (!$id || $id < 1) {\n        exit('Nieprawidłowa kategoria.');\n    }\n    $sql .= \" AND kategoria_id = \" . $id;\n}\n$sql .= \" ORDER BY id\";\n$wynik = mysqli_query($db, $sql);\nwhile ($wiersz = mysqli_fetch_assoc($wynik)) {\n    echo '<p>' . htmlspecialchars($wiersz['tytul']) . ' — ' . $wiersz['miejsca'] . '</p>';\n}\nif (mysqli_num_rows($wynik) == 0) {\n    echo 'Brak warsztatów w tej kategorii.';\n}\nmysqli_close($db);\n"
               }
             ]
           },
@@ -887,7 +871,7 @@ globalThis.PhpCourse = [
             "files": [
               {
                 "name": "kategorie_warsztatow.php",
-                "content": "<form method=\"get\">\n    <label>Kategoria\n        <select name=\"kategoria\">\n            <option value=\"1\">Robotyka</option>\n            <option value=\"2\">Projektowanie</option>\n            <option value=\"3\">Elektronika</option>\n        </select>\n    </label>\n    <button>Pokaż</button>\n</form>\n<?php\nrequire 'polaczenie.php';\n$sql = \"SELECT tytul, miejsca FROM warsztaty WHERE aktywny = 1\";\nif (isset($_GET['kategoria'])) {\n    $id = filter_input(INPUT_GET, 'kategoria', FILTER_VALIDATE_INT);\n    if (!$id || $id < 1) {\n        exit('Nieprawidłowa kategoria.');\n    }\n    $sql .= \" AND id = \" . $id;\n}\n$sql .= \" ORDER BY id\";\n$wynik = mysqli_query($db, $sql);\nwhile ($wiersz = mysqli_fetch_assoc($wynik)) {\n    echo '<p>' . htmlspecialchars($wiersz['tytul']) . ' — ' . $wiersz['miejsca'] . '</p>';\n}\nif (mysqli_num_rows($wynik) == 0) {\n    echo 'Brak warsztatów w tej kategorii.';\n}\nmysqli_close($db);\n"
+                "content": "<form method=\"get\">\n    <label>Kategoria\n        <select name=\"kategoria\">\n            <option value=\"1\">Robotyka</option>\n            <option value=\"2\">Projektowanie</option>\n            <option value=\"3\">Elektronika</option>\n        </select>\n    </label>\n    <button>Pokaż</button>\n</form>\n<?php\n$db = mysqli_connect('localhost', 'root', '', 'pracownia_php');\nmysqli_set_charset($db, 'utf8mb4');\n$sql = \"SELECT tytul, miejsca FROM warsztaty WHERE aktywny = 1\";\nif (isset($_GET['kategoria'])) {\n    $id = filter_input(INPUT_GET, 'kategoria', FILTER_VALIDATE_INT);\n    if (!$id || $id < 1) {\n        exit('Nieprawidłowa kategoria.');\n    }\n    $sql .= \" AND id = \" . $id;\n}\n$sql .= \" ORDER BY id\";\n$wynik = mysqli_query($db, $sql);\nwhile ($wiersz = mysqli_fetch_assoc($wynik)) {\n    echo '<p>' . htmlspecialchars($wiersz['tytul']) . ' — ' . $wiersz['miejsca'] . '</p>';\n}\nif (mysqli_num_rows($wynik) == 0) {\n    echo 'Brak warsztatów w tej kategorii.';\n}\nmysqli_close($db);\n"
               }
             ]
           },
@@ -897,7 +881,7 @@ globalThis.PhpCourse = [
             "files": [
               {
                 "name": "kategorie_warsztatow.php",
-                "content": "<form method=\"get\">\n    <label>Kategoria\n        <select name=\"kategoria\">\n            <option value=\"1\">Robotyka</option>\n            <option value=\"2\">Projektowanie</option>\n            <option value=\"3\">Elektronika</option>\n        </select>\n    </label>\n    <button>Pokaż</button>\n</form>\n<?php\nrequire 'polaczenie.php';\n$sql = \"SELECT tytul, miejsca FROM warsztaty WHERE aktywny = 1\";\nif (isset($_GET['kategoria'])) {\n    $id = filter_input(INPUT_GET, 'kategoria', FILTER_VALIDATE_INT);\n    if (!$id || $id < 1) {\n        exit('Nieprawidłowa kategoria.');\n    }\n    $sql .= \" AND kategoria_id = \" . $id;\n}\n$sql .= \" ORDER BY id\";\n$wynik = mysqli_query($db, $sql);\nwhile ($wiersz = mysqli_fetch_assoc($wynik)) {\n    echo '<p>' . htmlspecialchars($wiersz['tytul']) . ' — ' . $wiersz['miejsca'] . '</p>';\n}\n// Tutaj sprawdź liczbę rekordów.\nmysqli_close($db);\n"
+                "content": "<form method=\"get\">\n    <label>Kategoria\n        <select name=\"kategoria\">\n            <option value=\"1\">Robotyka</option>\n            <option value=\"2\">Projektowanie</option>\n            <option value=\"3\">Elektronika</option>\n        </select>\n    </label>\n    <button>Pokaż</button>\n</form>\n<?php\n$db = mysqli_connect('localhost', 'root', '', 'pracownia_php');\nmysqli_set_charset($db, 'utf8mb4');\n$sql = \"SELECT tytul, miejsca FROM warsztaty WHERE aktywny = 1\";\nif (isset($_GET['kategoria'])) {\n    $id = filter_input(INPUT_GET, 'kategoria', FILTER_VALIDATE_INT);\n    if (!$id || $id < 1) {\n        exit('Nieprawidłowa kategoria.');\n    }\n    $sql .= \" AND kategoria_id = \" . $id;\n}\n$sql .= \" ORDER BY id\";\n$wynik = mysqli_query($db, $sql);\nwhile ($wiersz = mysqli_fetch_assoc($wynik)) {\n    echo '<p>' . htmlspecialchars($wiersz['tytul']) . ' — ' . $wiersz['miejsca'] . '</p>';\n}\n// Tutaj sprawdź liczbę rekordów.\nmysqli_close($db);\n"
               }
             ]
           }
@@ -905,7 +889,7 @@ globalThis.PhpCourse = [
         "examples": [
           {
             "name": "kategorie_warsztatow.php",
-            "content": "<form method=\"get\">\n    <label>Kategoria\n        <select name=\"kategoria\">\n            <option value=\"1\">Robotyka</option>\n            <option value=\"2\">Projektowanie</option>\n            <option value=\"3\">Elektronika</option>\n        </select>\n    </label>\n    <button>Pokaż</button>\n</form>\n<?php\nrequire __DIR__ . '/polaczenie.php';\n$sql = \"SELECT tytul, miejsca FROM warsztaty WHERE aktywny = 1\";\nif (isset($_GET['kategoria'])) {\n    $id = filter_input(INPUT_GET, 'kategoria', FILTER_VALIDATE_INT);\n    if ($id === false || $id === null || $id < 1) {\n        exit('Nieprawidłowa kategoria.');\n    }\n    $sql .= \" AND kategoria_id = \" . $id;\n}\n$sql .= \" ORDER BY id\";\n$wynik = mysqli_query($db, $sql);\nwhile ($wiersz = mysqli_fetch_assoc($wynik)) {\n    echo '<p>' . htmlspecialchars($wiersz['tytul']) . ' — ' . $wiersz['miejsca'] . '</p>';\n}\nif (mysqli_num_rows($wynik) === 0) {\n    echo 'Brak warsztatów w tej kategorii.';\n}\nmysqli_close($db);\n"
+            "content": "<form method=\"get\">\n    <label>Kategoria\n        <select name=\"kategoria\">\n            <option value=\"1\">Robotyka</option>\n            <option value=\"2\">Projektowanie</option>\n            <option value=\"3\">Elektronika</option>\n        </select>\n    </label>\n    <button>Pokaż</button>\n</form>\n<?php\n$db = mysqli_connect('localhost', 'root', '', 'pracownia_php');\nmysqli_set_charset($db, 'utf8mb4');\n$sql = \"SELECT tytul, miejsca FROM warsztaty WHERE aktywny = 1\";\nif (isset($_GET['kategoria'])) {\n    $id = filter_input(INPUT_GET, 'kategoria', FILTER_VALIDATE_INT);\n    if ($id === false || $id === null || $id < 1) {\n        exit('Nieprawidłowa kategoria.');\n    }\n    $sql .= \" AND kategoria_id = \" . $id;\n}\n$sql .= \" ORDER BY id\";\n$wynik = mysqli_query($db, $sql);\nwhile ($wiersz = mysqli_fetch_assoc($wynik)) {\n    echo '<p>' . htmlspecialchars($wiersz['tytul']) . ' — ' . $wiersz['miejsca'] . '</p>';\n}\nif (mysqli_num_rows($wynik) === 0) {\n    echo 'Brak warsztatów w tej kategorii.';\n}\nmysqli_close($db);\n"
           }
         ],
         "gitbook": "https://zstk.gitbook.io/technik-informatyk-inf.03/lekcja-8-formularze-w-php/filtrowanie-danych-z-bazy-formularz-z-kryteriami",
@@ -916,8 +900,8 @@ globalThis.PhpCourse = [
         "group": "PHP i bazy danych",
         "title": "Dodawanie jednego zgłoszenia przez POST",
         "overview": "<p><strong>Cel:</strong> Zapiszesz jedno zgłoszenie za pomocą INSERT.</p>",
-        "theory": "<h3>Co musisz wiedzieć</h3><ol><li>POST to dane formularza; INSERT zapisuje je do tabeli. Najpierw sprawdź, czy nazwa grupy nie jest pusta.</li><li>W SQL <code>?</code> zastępuje przyszłą wartość. <code>mysqli_stmt_bind_param()</code> przekazuje sprawdzoną nazwę grupy jako tekst (<code>s</code>), bez wklejania jej do SQL.</li><li>Komunikat na ekranie jest pomocny, ale zapis potwierdź w phpMyAdmin w tabeli <code>zgloszenia</code>.</li></ol><h3>Przykład · zapis_zgloszenia.php</h3><pre><code class=\"language-php\">&lt;form method=&quot;post&quot;&gt;\n    &lt;label&gt;Nazwa grupy &lt;input name=&quot;grupa&quot; maxlength=&quot;60&quot; required&gt;&lt;/label&gt;\n    &lt;button&gt;Zapisz na Modelowanie 3D&lt;/button&gt;\n&lt;/form&gt;\n&lt;?php\nrequire __DIR__ . &#39;/polaczenie.php&#39;;\nif (isset($_POST[&#39;grupa&#39;]) &amp;&amp; is_string($_POST[&#39;grupa&#39;])) {\n    $grupa = trim($_POST[&#39;grupa&#39;]);\n    if ($grupa === &#39;&#39; || mb_strlen($grupa) &gt; 60) {\n        echo &#39;Wpisz nazwę grupy (1–60 znaków).&#39;;\n    } else {\n        $sql = &quot;INSERT INTO zgloszenia (warsztat_id, grupa, miejsca) VALUES (2, ?, 1)&quot;;\n        $polecenie = mysqli_prepare($db, $sql);\n        mysqli_stmt_bind_param($polecenie, &#39;s&#39;, $grupa);\n        mysqli_stmt_execute($polecenie);\n        mysqli_stmt_close($polecenie);\n        echo &#39;Zapisano grupę.&#39;;\n    }\n}\nmysqli_close($db);\n</code></pre><p>Na później: <a href=\"https://zstk.gitbook.io/technik-informatyk-inf.03/lekcja-10-modyfikacja-danych-w-mysql-insert-update-delete\">GitBook: UPDATE i DELETE</a>. Nie są potrzebne do wykonania tego ćwiczenia.</p>",
-        "lab": "<h3>Jedno ćwiczenie, jeden wynik</h3><ol><li>Zapisz <code>zapis_zgloszenia.php</code> obok <code>polaczenie.php</code>. Wpisz nazwę „4ip” i kliknij raz.</li><li>Sprawdź zapis dla grupy z apostrofem, np. „Sekcja O'Connor”, oraz dla samych spacji. Nie odświeżaj odpowiedzi po POST: przeglądarka może ponowić żądanie.</li></ol><p class=\"note\"><strong>Sprawdź wynik:</strong> Poprawne zgłoszenie daje nowy rekord; same spacje nie zapisują rekordu. Ćwicz wyłącznie na lokalnej bazie kursu.</p>",
+        "theory": "<h3>Co musisz wiedzieć</h3><ol><li>POST to dane formularza; INSERT zapisuje je do tabeli. Najpierw sprawdź, czy nazwa grupy nie jest pusta.</li><li>W SQL <code>?</code> zastępuje przyszłą wartość. <code>mysqli_stmt_bind_param()</code> przekazuje sprawdzoną nazwę grupy jako tekst (<code>s</code>), bez wklejania jej do SQL.</li><li>Komunikat na ekranie jest pomocny, ale zapis potwierdź w phpMyAdmin w tabeli <code>zgloszenia</code>.</li></ol><h3>Przykład · zapis_zgloszenia.php</h3><pre><code class=\"language-php\">&lt;form method=&quot;post&quot;&gt;\n    &lt;label&gt;Nazwa grupy &lt;input name=&quot;grupa&quot; maxlength=&quot;60&quot; required&gt;&lt;/label&gt;\n    &lt;button&gt;Zapisz na Modelowanie 3D&lt;/button&gt;\n&lt;/form&gt;\n&lt;?php\n$db = mysqli_connect(&#39;localhost&#39;, &#39;root&#39;, &#39;&#39;, &#39;pracownia_php&#39;);\nmysqli_set_charset($db, &#39;utf8mb4&#39;);\nif (isset($_POST[&#39;grupa&#39;]) &amp;&amp; is_string($_POST[&#39;grupa&#39;])) {\n    $grupa = trim($_POST[&#39;grupa&#39;]);\n    if ($grupa === &#39;&#39; || mb_strlen($grupa) &gt; 60) {\n        echo &#39;Wpisz nazwę grupy (1–60 znaków).&#39;;\n    } else {\n        $sql = &quot;INSERT INTO zgloszenia (warsztat_id, grupa, miejsca) VALUES (2, ?, 1)&quot;;\n        $polecenie = mysqli_prepare($db, $sql);\n        mysqli_stmt_bind_param($polecenie, &#39;s&#39;, $grupa);\n        mysqli_stmt_execute($polecenie);\n        mysqli_stmt_close($polecenie);\n        echo &#39;Zapisano grupę.&#39;;\n    }\n}\nmysqli_close($db);\n</code></pre><p>Na później: <a href=\"https://zstk.gitbook.io/technik-informatyk-inf.03/lekcja-10-modyfikacja-danych-w-mysql-insert-update-delete\">GitBook: UPDATE i DELETE</a>. Nie są potrzebne do wykonania tego ćwiczenia.</p>",
+        "lab": "<h3>Jedno ćwiczenie, jeden wynik</h3><ol><li>Zapisz <code>zapis_zgloszenia.php</code> w folderze projektu w <code>htdocs</code>. Wpisz nazwę „4ip” i kliknij raz.</li><li>Sprawdź zapis dla grupy z apostrofem, np. „Sekcja O'Connor”, oraz dla samych spacji. Nie odświeżaj odpowiedzi po POST: przeglądarka może ponowić żądanie.</li></ol><p class=\"note\"><strong>Sprawdź wynik:</strong> Poprawne zgłoszenie daje nowy rekord; same spacje nie zapisują rekordu. Ćwicz wyłącznie na lokalnej bazie kursu.</p>",
         "quiz": [
           {
             "prompt": "Co tworzy nowy wiersz w tabeli?",
@@ -943,7 +927,7 @@ globalThis.PhpCourse = [
             "files": [
               {
                 "name": "zapis_zgloszenia.php",
-                "content": "<form method=\"\">\n    <label>Nazwa grupy <input name=\"grupa\" maxlength=\"60\" required></label>\n    <button>Zapisz na Modelowanie 3D</button>\n</form>\n<?php\nrequire 'polaczenie.php';\nif (isset($_POST['grupa']) && is_string($_POST['grupa'])) {\n    $grupa = trim($_POST['grupa']);\n    if ($grupa == '' || mb_strlen($grupa) > 60) {\n        echo 'Wpisz nazwę grupy (1–60 znaków).';\n    } else {\n        $sql = \"INSERT INTO zgloszenia (warsztat_id, grupa, miejsca) VALUES (2, ?, 1)\";\n        $polecenie = mysqli_prepare($db, $sql);\n        mysqli_stmt_bind_param($polecenie, 's', $grupa);\n        mysqli_stmt_execute($polecenie);\n        echo 'Zapisano grupę.';\n    }\n}\nmysqli_close($db);\n"
+                "content": "<form method=\"\">\n    <label>Nazwa grupy <input name=\"grupa\" maxlength=\"60\" required></label>\n    <button>Zapisz na Modelowanie 3D</button>\n</form>\n<?php\n$db = mysqli_connect('localhost', 'root', '', 'pracownia_php');\nmysqli_set_charset($db, 'utf8mb4');\nif (isset($_POST['grupa']) && is_string($_POST['grupa'])) {\n    $grupa = trim($_POST['grupa']);\n    if ($grupa == '' || mb_strlen($grupa) > 60) {\n        echo 'Wpisz nazwę grupy (1–60 znaków).';\n    } else {\n        $sql = \"INSERT INTO zgloszenia (warsztat_id, grupa, miejsca) VALUES (2, ?, 1)\";\n        $polecenie = mysqli_prepare($db, $sql);\n        mysqli_stmt_bind_param($polecenie, 's', $grupa);\n        mysqli_stmt_execute($polecenie);\n        echo 'Zapisano grupę.';\n    }\n}\nmysqli_close($db);\n"
               }
             ]
           },
@@ -953,7 +937,7 @@ globalThis.PhpCourse = [
             "files": [
               {
                 "name": "zapis_zgloszenia.php",
-                "content": "<form method=\"post\">\n    <label>Nazwa grupy <input name=\"klasa\" maxlength=\"60\" required></label>\n    <button>Zapisz na Modelowanie 3D</button>\n</form>\n<?php\nrequire 'polaczenie.php';\nif (isset($_POST['grupa']) && is_string($_POST['grupa'])) {\n    $grupa = trim($_POST['grupa']);\n    if ($grupa == '' || mb_strlen($grupa) > 60) {\n        echo 'Wpisz nazwę grupy (1–60 znaków).';\n    } else {\n        $sql = \"INSERT INTO zgloszenia (warsztat_id, grupa, miejsca) VALUES (2, ?, 1)\";\n        $polecenie = mysqli_prepare($db, $sql);\n        mysqli_stmt_bind_param($polecenie, 's', $grupa);\n        mysqli_stmt_execute($polecenie);\n        echo 'Zapisano grupę.';\n    }\n}\nmysqli_close($db);\n"
+                "content": "<form method=\"post\">\n    <label>Nazwa grupy <input name=\"klasa\" maxlength=\"60\" required></label>\n    <button>Zapisz na Modelowanie 3D</button>\n</form>\n<?php\n$db = mysqli_connect('localhost', 'root', '', 'pracownia_php');\nmysqli_set_charset($db, 'utf8mb4');\nif (isset($_POST['grupa']) && is_string($_POST['grupa'])) {\n    $grupa = trim($_POST['grupa']);\n    if ($grupa == '' || mb_strlen($grupa) > 60) {\n        echo 'Wpisz nazwę grupy (1–60 znaków).';\n    } else {\n        $sql = \"INSERT INTO zgloszenia (warsztat_id, grupa, miejsca) VALUES (2, ?, 1)\";\n        $polecenie = mysqli_prepare($db, $sql);\n        mysqli_stmt_bind_param($polecenie, 's', $grupa);\n        mysqli_stmt_execute($polecenie);\n        echo 'Zapisano grupę.';\n    }\n}\nmysqli_close($db);\n"
               }
             ]
           },
@@ -963,7 +947,7 @@ globalThis.PhpCourse = [
             "files": [
               {
                 "name": "zapis_zgloszenia.php",
-                "content": "<form method=\"post\">\n    <label>Nazwa grupy <input name=\"grupa\" maxlength=\"60\" required></label>\n    <button>Zapisz na Modelowanie 3D</button>\n</form>\n<?php\nrequire 'polaczenie.php';\nif (isset($_POST['grupa']) && is_string($_POST['grupa'])) {\n    $grupa = trim($_POST['grupa']);\n    if ($grupa == '' || mb_strlen($grupa) > 60) {\n        echo 'Wpisz nazwę grupy (1–60 znaków).';\n    } else {\n        $sql = \"INSERT INTO zgloszenia (warsztat_id, grupa, miejsca) VALUES (2, ?, 1)\";\n        $polecenie = mysqli_prepare($db, $sql);\n        mysqli_stmt_bind_param($polecenie, 's', $grupa);\n        mysqli_stmt_execute($polecenie);\n        echo 'Zapisano grupę.';\n    }\n}\nmysqli_close($db);\n"
+                "content": "<form method=\"post\">\n    <label>Nazwa grupy <input name=\"grupa\" maxlength=\"60\" required></label>\n    <button>Zapisz na Modelowanie 3D</button>\n</form>\n<?php\n$db = mysqli_connect('localhost', 'root', '', 'pracownia_php');\nmysqli_set_charset($db, 'utf8mb4');\nif (isset($_POST['grupa']) && is_string($_POST['grupa'])) {\n    $grupa = trim($_POST['grupa']);\n    if ($grupa == '' || mb_strlen($grupa) > 60) {\n        echo 'Wpisz nazwę grupy (1–60 znaków).';\n    } else {\n        $sql = \"INSERT INTO zgloszenia (warsztat_id, grupa, miejsca) VALUES (2, ?, 1)\";\n        $polecenie = mysqli_prepare($db, $sql);\n        mysqli_stmt_bind_param($polecenie, 's', $grupa);\n        mysqli_stmt_execute($polecenie);\n        echo 'Zapisano grupę.';\n    }\n}\nmysqli_close($db);\n"
               }
             ]
           }
@@ -971,7 +955,7 @@ globalThis.PhpCourse = [
         "examples": [
           {
             "name": "zapis_zgloszenia.php",
-            "content": "<form method=\"post\">\n    <label>Nazwa grupy <input name=\"grupa\" maxlength=\"60\" required></label>\n    <button>Zapisz na Modelowanie 3D</button>\n</form>\n<?php\nrequire __DIR__ . '/polaczenie.php';\nif (isset($_POST['grupa']) && is_string($_POST['grupa'])) {\n    $grupa = trim($_POST['grupa']);\n    if ($grupa === '' || mb_strlen($grupa) > 60) {\n        echo 'Wpisz nazwę grupy (1–60 znaków).';\n    } else {\n        $sql = \"INSERT INTO zgloszenia (warsztat_id, grupa, miejsca) VALUES (2, ?, 1)\";\n        $polecenie = mysqli_prepare($db, $sql);\n        mysqli_stmt_bind_param($polecenie, 's', $grupa);\n        mysqli_stmt_execute($polecenie);\n        mysqli_stmt_close($polecenie);\n        echo 'Zapisano grupę.';\n    }\n}\nmysqli_close($db);\n"
+            "content": "<form method=\"post\">\n    <label>Nazwa grupy <input name=\"grupa\" maxlength=\"60\" required></label>\n    <button>Zapisz na Modelowanie 3D</button>\n</form>\n<?php\n$db = mysqli_connect('localhost', 'root', '', 'pracownia_php');\nmysqli_set_charset($db, 'utf8mb4');\nif (isset($_POST['grupa']) && is_string($_POST['grupa'])) {\n    $grupa = trim($_POST['grupa']);\n    if ($grupa === '' || mb_strlen($grupa) > 60) {\n        echo 'Wpisz nazwę grupy (1–60 znaków).';\n    } else {\n        $sql = \"INSERT INTO zgloszenia (warsztat_id, grupa, miejsca) VALUES (2, ?, 1)\";\n        $polecenie = mysqli_prepare($db, $sql);\n        mysqli_stmt_bind_param($polecenie, 's', $grupa);\n        mysqli_stmt_execute($polecenie);\n        mysqli_stmt_close($polecenie);\n        echo 'Zapisano grupę.';\n    }\n}\nmysqli_close($db);\n"
           }
         ],
         "gitbook": "https://zstk.gitbook.io/technik-informatyk-inf.03/projekt-formularzy-przyklady/formularz-html-insert",
@@ -1056,7 +1040,7 @@ globalThis.PhpCourse = [
         "title": "Arkusz treningowy „Szkolna wypożyczalnia”",
         "overview": "<p><strong>Cel:</strong> Połączysz SQL, PHP i HTML w autorskim arkuszu treningowym.</p>",
         "theory": "<h3>Co musisz wiedzieć</h3><ol><li>Zacznij od importu i zapytania SELECT. Dopiero gdy wynik jest poprawny, pokaż go w PHP.</li><li>Pracuj w kolejności: podstawowa tabela → filtrowanie GET → zapis POST. W zadaniu końcowym dochodzi czwarte zapytanie agregujące; rób je po głównej ścieżce.</li></ol><p class=\"note\">Nie podajemy tutaj pełnego rozwiązania. Zacznij od plików startowych dostępnych w Laboratorium.</p>",
-        "lab": "<h3>Jedno ćwiczenie, jeden wynik</h3><ol><li>Pobierz pliki ucznia. Użyj folderu <code>arkusz-wypozyczalnia</code> oraz bazy <code>wypozyczalnia.sql</code>, nie bazy warsztatów.</li><li>Otwórz pełne polecenie poniżej. Najpierw ukończ misję podstawową, potem włącz filtrowanie i rezerwację w dwóch dalszych misjach.</li></ol><p class=\"note\"><strong>Sprawdź wynik:</strong> Bez filtra są trzy dostępne urządzenia. Dla kategorii Foto dwa. Poprawna rezerwacja tworzy jeden rekord, a błędne dane nie zmieniają tabeli.</p><details class=\"practice-solution\"><summary>Pełne polecenie i kryteria arkusza</summary><p>Pobierz folder <code>arkusz-wypozyczalnia</code> z <a href=\"#materialy\">materiałów</a>. Pracuj na kopii w <code>htdocs</code>. Uruchom Apache i MySQL. W phpMyAdmin utwórz pustą bazę <code>wypozyczalnia_php</code> i zaimportuj plik <code>wypozyczalnia.sql</code>. Sprawdź, że widzisz trzy tabele oraz pięć rekordów w tabeli <code>sprzet</code>.</p>\n<h3>Kwerendy SQL</h3>\n<p>Zapisz poniższe zapytania w pliku <code>kwerendy.txt</code> i wykonaj je w phpMyAdmin.</p>\n<ol>\n<li>Wybierz <code>id</code> i <code>nazwa</code> wszystkich typów, rosnąco według <code>id</code>.</li>\n<li>Wybierz <code>id</code> i <code>nazwa</code> dostępnego sprzętu, alfabetycznie według nazwy.</li>\n<li>Wybierz nazwę sprzętu i nazwę jego typu. Uwzględnij wyłącznie dostępny sprzęt z typu o ID 1. Sortuj po nazwie sprzętu.</li>\n<li>Pokaż nazwę każdego typu oraz liczbę dostępnych urządzeń tego typu. Uwzględnij również typy z wynikiem 0. W nazwie kolumny wyniku użyj aliasu <code>liczba</code>, a kolejność ustal rosnąco według ID typu.</li>\n</ol>\n<h3>Witryna i skrypty</h3>\n<ol>\n<li>Uzupełnij <code>index.php</code> i <code>style.css</code>. Zachowaj tytuł, kodowanie UTF-8 oraz dwie sekcje z dostarczonej makiety. Nagłówek ma mieć tło <code>#274060</code> i biały tekst. Na ekranie o szerokości od 800 px umieść sekcje obok siebie, a na węższym jedna pod drugą. Dodaj odstęp co najmniej 16 px między sekcjami.</li>\n<li>Pod filtrem wyświetl tabelę z nagłówkami <code>ID</code>, <code>Nazwa</code>, <code>Typ</code>. Nadaj tabeli obramowania widoczne między komórkami. Pobieraj tylko dostępny sprzęt, z nazwą typu, alfabetycznie według nazwy sprzętu.</li>\n<li>Filtr GET odczytuje <code>typ</code>. Pierwsze wejście i opcja <code>Wszystkie</code> dają pełną listę dostępnego sprzętu. ID 1–3 zawęża wyniki. Po wybraniu ID 3 tabela nie ma wierszy danych, a strona pokazuje <code>Brak dostępnego sprzętu.</code> Nieprawidłowa wartość filtra daje komunikat i pustą listę. Przekaż ID do zapytania jako parametr.</li>\n<li>Formularz POST odczytuje pola <code>sprzet</code>, <code>grupa</code> i <code>dni</code>. PHP sprawdza dodatnie całkowite ID, niepustą po <code>trim</code> nazwę grupy do 60 bajtów oraz całkowitą liczbę dni od 1 do 7. Dodaj wpis tylko dla istniejącego i dostępnego sprzętu. Dane wpisane w formularzu przekaż do zapytania jako parametry.</li>\n<li>Po skutecznym zapisie pokaż <code>Zapisano rezerwację.</code> Przy błędnych danych pokaż czytelny komunikat. Sprawdź obie odpowiedzi oraz liczbę wierszy w tabeli <code>rezerwacje</code>.</li>\n</ol>\n<p>Oddaj <code>index.php</code>, <code>style.css</code>, <code>kwerendy.txt</code> i ewentualne dodatkowe pliki PHP potrzebne do działania.</p>\n</details>",
+        "lab": "<h3>Jedno ćwiczenie, jeden wynik</h3><ol><li>Pobierz pliki ucznia. Użyj folderu <code>arkusz-wypozyczalnia</code> oraz bazy <code>wypozyczalnia.sql</code>, nie bazy warsztatów.</li><li>Otwórz pełne polecenie poniżej. Najpierw ukończ misję podstawową, potem włącz filtrowanie i rezerwację w dwóch dalszych misjach.</li></ol><p class=\"note\"><strong>Sprawdź wynik:</strong> Bez filtra są trzy dostępne urządzenia. Dla kategorii Foto dwa. Poprawna rezerwacja tworzy jeden rekord, a błędne dane nie zmieniają tabeli.</p><details class=\"practice-solution\"><summary>Pełne polecenie i kryteria arkusza</summary><p>Pobierz folder <code>arkusz-wypozyczalnia</code> z <a href=\"#materialy\">materiałów</a>. Pracuj na kopii w <code>htdocs</code>. Uruchom Apache i MySQL. W phpMyAdmin utwórz pustą bazę <code>wypozyczalnia_php</code> i zaimportuj plik <code>wypozyczalnia.sql</code>. Sprawdź, że widzisz trzy tabele oraz pięć rekordów w tabeli <code>sprzet</code>.</p>\n<h3>Kwerendy SQL</h3>\n<p>Zapisz poniższe zapytania w pliku <code>kwerendy.txt</code> i wykonaj je w phpMyAdmin.</p>\n<ol>\n<li>Wybierz <code>id</code> i <code>nazwa</code> wszystkich typów, rosnąco według <code>id</code>.</li>\n<li>Wybierz <code>id</code> i <code>nazwa</code> dostępnego sprzętu, alfabetycznie według nazwy.</li>\n<li>Wybierz nazwę sprzętu i nazwę jego typu. Uwzględnij wyłącznie dostępny sprzęt z typu o ID 1. Sortuj po nazwie sprzętu.</li>\n<li>Pokaż nazwę każdego typu oraz liczbę dostępnych urządzeń tego typu. Uwzględnij również typy z wynikiem 0. W nazwie kolumny wyniku użyj aliasu <code>liczba</code>, a kolejność ustal rosnąco według ID typu.</li>\n</ol>\n<h3>Witryna i skrypty</h3>\n<ol>\n<li>Uzupełnij <code>index.php</code> i <code>style.css</code>. Zachowaj tytuł, kodowanie UTF-8 oraz dwie sekcje z dostarczonej makiety. Nagłówek ma mieć tło <code>#274060</code> i biały tekst. Na ekranie o szerokości od 800 px umieść sekcje obok siebie, a na węższym jedna pod drugą. Dodaj odstęp co najmniej 16 px między sekcjami.</li>\n<li>Pod filtrem wyświetl tabelę z nagłówkami <code>ID</code>, <code>Nazwa</code>, <code>Typ</code>. Nadaj tabeli obramowania widoczne między komórkami. Pobieraj tylko dostępny sprzęt, z nazwą typu, alfabetycznie według nazwy sprzętu.</li>\n<li>Filtr GET odczytuje <code>typ</code>. Pierwsze wejście i opcja <code>Wszystkie</code> dają pełną listę dostępnego sprzętu. ID 1–3 zawęża wyniki. Po wybraniu ID 3 tabela nie ma wierszy danych, a strona pokazuje <code>Brak dostępnego sprzętu.</code> Nieprawidłowa wartość filtra daje komunikat i pustą listę. Przekaż ID do zapytania jako parametr.</li>\n<li>Formularz POST odczytuje pola <code>sprzet</code>, <code>grupa</code> i <code>dni</code>. PHP sprawdza dodatnie całkowite ID, niepustą po <code>trim</code> nazwę grupy do 60 bajtów oraz całkowitą liczbę dni od 1 do 7. Dodaj wpis tylko dla istniejącego i dostępnego sprzętu. Dane wpisane w formularzu przekaż do zapytania jako parametry.</li>\n<li>Po skutecznym zapisie pokaż <code>Zapisano rezerwację.</code> Przy błędnych danych pokaż czytelny komunikat. Sprawdź obie odpowiedzi oraz liczbę wierszy w tabeli <code>rezerwacje</code>.</li>\n</ol>\n<p>Oddaj <code>index.php</code>, <code>style.css</code>, <code>kwerendy.txt</code>; połączenie z bazą umieść bezpośrednio w <code>index.php</code>.</p>\n</details>",
         "quiz": [
           {
             "prompt": "Który rodzaj połączenia w kwerendzie 4 może zachować typ bez dostępnego sprzętu?",
@@ -1149,6 +1133,191 @@ globalThis.PhpCourse = [
         ],
         "gitbook": "https://zstk.gitbook.io/technik-informatyk-inf.03/projekt-formularzy-przyklady",
         "extra": false
+      }
+    ]
+  },
+  {
+    "name": "Uzupełnienie PHP i MySQL",
+    "lessons": [
+      {
+        "id": 17,
+        "group": "Uzupełnienie PHP i MySQL",
+        "title": "Odczyt rekordów z wyniku MySQLi",
+        "overview": "<p><strong>Cel:</strong> Rozpoznasz, jak odczytać ten sam rekord za pomocą nazw kolumn, indeksów i tablicy wielu wierszy.</p>",
+        "theory": "<h3>Co musisz wiedzieć</h3><ol><li>Najpierw wykonaj <code>SELECT</code> w phpMyAdmin, potem przekaż identyczne zapytanie do <code>mysqli_query()</code>. Tu otrzymasz dwa wiersze: Robot mobilny (12) i Modelowanie 3D (10).</li><li>Każde pobranie pojedynczego wiersza przesuwa odczyt do następnego. Przy końcu wyniku pętla <code>while</code> się kończy. <code>mysqli_fetch_all()</code> pobiera naraz tylko wiersze, które jeszcze pozostały; dla długich list zwykle wygodniej przetwarzać po jednym.</li><li>Używaj różnych nazw lub aliasów w SELECT, jeśli dwie kolumny mają taką samą nazwę, np. przy JOIN. W trybie nazw ostatnia wartość nadpisze wcześniejszą.</li></ol><h3>Najpierw podstawy · odczyt po nazwie kolumny</h3><pre><code class=\"language-php\">&lt;?php\n$db = mysqli_connect(&#39;localhost&#39;, &#39;root&#39;, &#39;&#39;, &#39;pracownia_php&#39;);\nmysqli_set_charset($db, &#39;utf8mb4&#39;);\n\n$sql = &#39;SELECT tytul, miejsca FROM warsztaty WHERE id IN (1, 2) ORDER BY id&#39;;\n$wynik = mysqli_query($db, $sql);\n\nwhile ($wiersz = mysqli_fetch_assoc($wynik)) {\n    echo htmlspecialchars($wiersz[&#39;tytul&#39;]) . &#39;&lt;br&gt;&#39;;\n}\n\nmysqli_free_result($wynik);\nmysqli_close($db);\n</code></pre><h3>Porównanie czterech funkcji tablicowych</h3><table><caption>Ten sam wynik SELECT na osobnym, świeżym wyniku dla każdej próby</caption><thead><tr><th scope=\"col\">Funkcja</th><th scope=\"col\">Co zwraca?</th><th scope=\"col\">Jak odczytać tytuł?</th></tr></thead><tbody><tr><th scope=\"row\"><code>mysqli_fetch_assoc($wynik)</code></th><td>Jeden wiersz; klucze to nazwy kolumn lub aliasy. Najczytelniejszy wybór do tabeli na INF.03.</td><td><code>$wiersz[&#39;tytul&#39;] → Robot mobilny</code></td></tr><tr><th scope=\"row\"><code>mysqli_fetch_row($wynik)</code></th><td>Jeden wiersz; indeksy od 0, w kolejności z listy SELECT.</td><td><code>$wiersz[0] → Robot mobilny; $wiersz[1] → 12</code></td></tr><tr><th scope=\"row\"><code>mysqli_fetch_array($wynik, MYSQLI_ASSOC)</code></th><td>Jeden wiersz; tylko nazwy kolumn, tak jak w fetch_assoc.</td><td><code>$wiersz[&#39;tytul&#39;] → Robot mobilny</code></td></tr><tr><th scope=\"row\"><code>mysqli_fetch_array($wynik, MYSQLI_NUM)</code></th><td>Jeden wiersz; tylko indeksy, tak jak w fetch_row.</td><td><code>$wiersz[0] → Robot mobilny</code></td></tr><tr><th scope=\"row\"><code>mysqli_fetch_array($wynik, MYSQLI_BOTH)</code></th><td>Jeden wiersz; oba rodzaje kluczy. To domyślny tryb fetch_array.</td><td><code>$wiersz[0] oraz $wiersz[&#39;tytul&#39;] → Robot mobilny</code></td></tr><tr><th scope=\"row\"><code>mysqli_fetch_all($wynik, MYSQLI_ASSOC)</code></th><td>Wszystkie pozostałe wiersze jako tablica wierszy. Domyślnie MYSQLI_NUM; można wybrać także MYSQLI_ASSOC lub MYSQLI_BOTH.</td><td><code>$wiersze[0][&#39;tytul&#39;] → Robot mobilny; $wiersze[1][&#39;tytul&#39;] → Modelowanie 3D</code></td></tr></tbody></table><details class=\"practice-solution\"><summary>Dla chętnych: obiekt, pojedyncza kolumna i informacje o wyniku</summary><ol><li><code>mysqli_fetch_object($wynik)</code> zwraca następny wiersz jako obiekt. Odczyt: <code>$obiekt-&gt;tytul</code>. Nie jest to tablica.</li><li><code>mysqli_fetch_column($wynik, 0)</code> (PHP 8.1+) pobiera jedną kolumnę z następnego wiersza, jako pojedynczą wartość. Kolejne wywołanie czyta kolejny wiersz, a nie kolejną kolumnę w tym samym wierszu.</li><li><code>mysqli_fetch_lengths($wynik)</code> zwraca długości wartości w bajtach z ostatniego pobranego wiersza albo <code>false</code>, gdy nie ma bieżącego wiersza. Nie pobiera nowego rekordu.</li><li><code>mysqli_fetch_field()</code>, <code>mysqli_fetch_field_direct()</code> i <code>mysqli_fetch_fields()</code> opisują kolumny wyniku (np. nazwy), a nie dane rekordów. Zwracają metadane jednej kolumny, kolumny pod wskazanym indeksem lub wszystkich kolumn.</li><li><code>mysqli_num_rows($wynik)</code> podaje liczbę wierszy. <code>mysqli_data_seek($wynik, 0)</code> może wrócić na początek niepustego wyniku buforowanego; do porównania w tej lekcji po prostu uruchamiamy każde ćwiczenie osobno.</li></ol></details><p><a href=\"https://www.php.net/manual/en/mysqli-result.fetch-array.php\" target=\"_blank\" rel=\"noopener noreferrer\">Podręcznik PHP: tryby fetch_array ↗</a></p>",
+        "lab": "<h3>Jedno ćwiczenie, jeden wynik</h3><ol><li>Uruchom <code>odczyt_assoc.php</code> i <code>odczyt_row.php</code> osobno. Sprawdź, czy oba dają ten sam tekst.</li><li>W <code>odczyt_array.php</code> sprawdź <code>MYSQLI_ASSOC</code>, <code>MYSQLI_NUM</code>, <code>MYSQLI_BOTH</code> i dobierz zapis klucza.</li><li>W <code>odczyt_all.php</code> znajdź tablicę wszystkich rekordów i pętlę <code>foreach</code>. Dodaj po myślniku liczbę miejsc.</li></ol><p class=\"note\"><strong>Sprawdź wynik:</strong> Oba tytuły pozostają w tej samej kolejności. Ostatnie ćwiczenie pokazuje „Robot mobilny – 12” i „Modelowanie 3D – 10”.</p>",
+        "quiz": [
+          {
+            "prompt": "Która funkcja pobiera jeden wiersz i pozwala użyć <code>$wiersz[&#39;tytul&#39;]</code>?",
+            "options": [
+              "<code>mysqli_fetch_assoc()</code>",
+              "<code>mysqli_fetch_row()</code>",
+              "<code>mysqli_num_rows()</code>"
+            ],
+            "answer": 0
+          },
+          {
+            "prompt": "Co pozostanie dla <code>mysqli_fetch_all()</code>, jeżeli jedno wcześniejsze pobranie zużyło pierwszy z dwóch wierszy?",
+            "options": [
+              "Brak wierszy.",
+              "Tylko drugi wiersz.",
+              "Oba wiersze."
+            ],
+            "answer": 1
+          }
+        ],
+        "missions": [
+          {
+            "label": "Podstawowy",
+            "brief": "Zmień odczyt w <code>odczyt_row.php</code> tak, aby wypisać liczbę miejsc (12 i 10).",
+            "files": [
+              {
+                "name": "odczyt_row.php",
+                "content": "<?php\n$db = mysqli_connect('localhost', 'root', '', 'pracownia_php');\nmysqli_set_charset($db, 'utf8mb4');\n\n$sql = 'SELECT tytul, miejsca FROM warsztaty WHERE id IN (1, 2) ORDER BY id';\n$wynik = mysqli_query($db, $sql);\n\nwhile ($wiersz = mysqli_fetch_row($wynik)) {\n    echo htmlspecialchars($wiersz[0]) . '<br>';\n}\n\nmysqli_free_result($wynik);\nmysqli_close($db);\n"
+              }
+            ]
+          },
+          {
+            "label": "Średni",
+            "brief": "W <code>odczyt_array.php</code> wybierz <code>MYSQLI_ASSOC</code> i zostaw tylko odczyt po nazwie kolumny.",
+            "files": [
+              {
+                "name": "odczyt_array.php",
+                "content": "<?php\n$db = mysqli_connect('localhost', 'root', '', 'pracownia_php');\nmysqli_set_charset($db, 'utf8mb4');\n\n$sql = 'SELECT tytul, miejsca FROM warsztaty WHERE id IN (1, 2) ORDER BY id';\n$wynik = mysqli_query($db, $sql);\n\n$wiersz = mysqli_fetch_array($wynik, MYSQLI_BOTH);\nif ($wiersz !== null && $wiersz !== false) {\n    echo htmlspecialchars($wiersz['tytul']) . ' / ' . htmlspecialchars($wiersz[0]);\n}\n\nmysqli_free_result($wynik);\nmysqli_close($db);\n"
+              }
+            ]
+          },
+          {
+            "label": "Trudny",
+            "brief": "Przed <code>mysqli_fetch_all()</code> pobierz i wypisz pierwszy wiersz osobno. Następnie wypisz pozostałe wiersze przez <code>foreach</code>. Każdy tytuł powinien pojawić się raz.",
+            "files": [
+              {
+                "name": "odczyt_all.php",
+                "content": "<?php\n$db = mysqli_connect('localhost', 'root', '', 'pracownia_php');\nmysqli_set_charset($db, 'utf8mb4');\n\n$sql = 'SELECT tytul, miejsca FROM warsztaty WHERE id IN (1, 2) ORDER BY id';\n$wynik = mysqli_query($db, $sql);\n\n$wiersze = mysqli_fetch_all($wynik, MYSQLI_ASSOC);\nforeach ($wiersze as $wiersz) {\n    echo htmlspecialchars($wiersz['tytul']) . '<br>';\n}\n\nmysqli_free_result($wynik);\nmysqli_close($db);\n"
+              }
+            ]
+          }
+        ],
+        "examples": [
+          {
+            "name": "odczyt_assoc.php",
+            "content": "<?php\n$db = mysqli_connect('localhost', 'root', '', 'pracownia_php');\nmysqli_set_charset($db, 'utf8mb4');\n\n$sql = 'SELECT tytul, miejsca FROM warsztaty WHERE id IN (1, 2) ORDER BY id';\n$wynik = mysqli_query($db, $sql);\n\nwhile ($wiersz = mysqli_fetch_assoc($wynik)) {\n    echo htmlspecialchars($wiersz['tytul']) . '<br>';\n}\n\nmysqli_free_result($wynik);\nmysqli_close($db);\n"
+          },
+          {
+            "name": "odczyt_row.php",
+            "content": "<?php\n$db = mysqli_connect('localhost', 'root', '', 'pracownia_php');\nmysqli_set_charset($db, 'utf8mb4');\n\n$sql = 'SELECT tytul, miejsca FROM warsztaty WHERE id IN (1, 2) ORDER BY id';\n$wynik = mysqli_query($db, $sql);\n\nwhile ($wiersz = mysqli_fetch_row($wynik)) {\n    echo htmlspecialchars($wiersz[0]) . '<br>';\n}\n\nmysqli_free_result($wynik);\nmysqli_close($db);\n"
+          },
+          {
+            "name": "odczyt_array.php",
+            "content": "<?php\n$db = mysqli_connect('localhost', 'root', '', 'pracownia_php');\nmysqli_set_charset($db, 'utf8mb4');\n\n$sql = 'SELECT tytul, miejsca FROM warsztaty WHERE id IN (1, 2) ORDER BY id';\n$wynik = mysqli_query($db, $sql);\n\n$wiersz = mysqli_fetch_array($wynik, MYSQLI_BOTH);\nif ($wiersz !== null && $wiersz !== false) {\n    echo htmlspecialchars($wiersz['tytul']) . ' / ' . htmlspecialchars($wiersz[0]);\n}\n\nmysqli_free_result($wynik);\nmysqli_close($db);\n"
+          },
+          {
+            "name": "odczyt_all.php",
+            "content": "<?php\n$db = mysqli_connect('localhost', 'root', '', 'pracownia_php');\nmysqli_set_charset($db, 'utf8mb4');\n\n$sql = 'SELECT tytul, miejsca FROM warsztaty WHERE id IN (1, 2) ORDER BY id';\n$wynik = mysqli_query($db, $sql);\n\n$wiersze = mysqli_fetch_all($wynik, MYSQLI_ASSOC);\nforeach ($wiersze as $wiersz) {\n    echo htmlspecialchars($wiersz['tytul']) . '<br>';\n}\n\nmysqli_free_result($wynik);\nmysqli_close($db);\n"
+          }
+        ],
+        "gitbook": "https://zstk.gitbook.io/technik-informatyk-inf.03/lekcja-7-wysylanie-zapytan-sql-do-bazy-danych",
+        "extra": true
+      },
+      {
+        "id": 18,
+        "group": "Uzupełnienie PHP i MySQL",
+        "title": "Osobny plik połączenia: require",
+        "overview": "<p><strong>Cel:</strong> Przeniesiesz wspólne połączenie z bazą do drugiego pliku, bez zmiany zapytania ani wyniku.</p>",
+        "theory": "<h3>Co musisz wiedzieć</h3><ol><li>Na egzaminie możesz otworzyć połączenie bezpośrednio w każdym skrypcie. Tak pracowaliśmy w <a href=\"#lekcja-11/teoria\">lekcji 11</a>. Osobny plik przydaje się, gdy kilka skryptów ma te same dane połączenia.</li><li><code>require</code> wczytuje i wykonuje wskazany plik w tym miejscu. Plik połączenia tworzy zmienną <code>$db</code>, a dalszy kod jej używa. <code>__DIR__</code> oznacza katalog pliku, w którym zapisano tę instrukcję.</li><li>Gdy brakuje wymaganego pliku, PHP przerywa normalne wykonanie skryptu. <code>include</code> zwykle zgłasza ostrzeżenie i pozwala iść dalej; nie używaj go do niezbędnego połączenia. <code>require_once</code> nie wczyta drugi raz tego samego pliku w jednym żądaniu.</li></ol><h3>1. Jeden plik · liczba_bez_require.php</h3><pre><code class=\"language-php\">&lt;?php\n$db = mysqli_connect(&#39;localhost&#39;, &#39;root&#39;, &#39;&#39;, &#39;pracownia_php&#39;);\nmysqli_set_charset($db, &#39;utf8mb4&#39;);\n\n$wynik = mysqli_query($db, &#39;SELECT COUNT(*) AS liczba FROM warsztaty&#39;);\n$wiersz = mysqli_fetch_assoc($wynik);\necho &#39;Liczba warsztatów: &#39; . $wiersz[&#39;liczba&#39;];\nmysqli_close($db);\n</code></pre><h3>2. Plik wspólny · polaczenie_include.php</h3><pre><code class=\"language-php\">&lt;?php\n$db = mysqli_connect(&#39;localhost&#39;, &#39;root&#39;, &#39;&#39;, &#39;pracownia_php&#39;);\nmysqli_set_charset($db, &#39;utf8mb4&#39;);\n</code></pre><h3>3. Ten sam SELECT, ale dwa pliki · liczba_z_require.php</h3><pre><code class=\"language-php\">&lt;?php\nrequire __DIR__ . &#39;/polaczenie_include.php&#39;;\n\n$wynik = mysqli_query($db, &#39;SELECT COUNT(*) AS liczba FROM warsztaty&#39;);\n$wiersz = mysqli_fetch_assoc($wynik);\necho &#39;Liczba warsztatów: &#39; . $wiersz[&#39;liczba&#39;];\nmysqli_close($db);\n</code></pre><p>Plik połączenia nic nie wypisuje. Używaj ustalonej ścieżki zapisanej w kodzie. <a href=\"https://www.php.net/manual/en/function.require.php\" target=\"_blank\" rel=\"noopener noreferrer\">Podręcznik PHP: require ↗</a></p>",
+        "lab": "<h3>Jedno ćwiczenie, jeden wynik</h3><ol><li>Zapisz trzy pliki obok siebie. Przygotuj bazę jak w lekcji 11.</li><li>Otwórz <code>liczba_bez_require.php</code> i <code>liczba_z_require.php</code>. Porównaj wyniki i wskaż, w którym pliku jest połączenie.</li><li>Na lokalnej kopii tymczasowo zmień nazwę <code>polaczenie_include.php</code>. Sprawdź, który wariant dalej działa. Przywróć nazwę.</li></ol><p class=\"note\"><strong>Sprawdź wynik:</strong> Oba warianty wypisują „Liczba warsztatów: 4”. Po zmianie nazwy pliku działa tylko wariant z połączeniem w tym samym skrypcie.</p>",
+        "quiz": [
+          {
+            "prompt": "Co oznacza <code>__DIR__</code>?",
+            "options": [
+              "Katalog bieżącego pliku PHP.",
+              "Nazwę bazy danych.",
+              "Adres phpMyAdmin."
+            ],
+            "answer": 0
+          },
+          {
+            "prompt": "Gdzie powstaje zmienna <code>$db</code> w wersji dwuplikowej?",
+            "options": [
+              "<code>liczba_bez_require.php</code>",
+              "<code>polaczenie_include.php</code>",
+              "W phpMyAdmin."
+            ],
+            "answer": 1
+          }
+        ],
+        "missions": [
+          {
+            "label": "Podstawowy",
+            "brief": "Znajdź połączenie w wersji jednoplikowej i wskaż jego odpowiednik w wersji dwuplikowej.",
+            "files": [
+              {
+                "name": "polaczenie_include.php",
+                "content": "<?php\n$db = mysqli_connect('localhost', 'root', '', 'pracownia_php');\nmysqli_set_charset($db, 'utf8mb4');\n"
+              },
+              {
+                "name": "liczba_bez_require.php",
+                "content": "<?php\n$db = mysqli_connect('localhost', 'root', '', 'pracownia_php');\nmysqli_set_charset($db, 'utf8mb4');\n\n$wynik = mysqli_query($db, 'SELECT COUNT(*) AS liczba FROM warsztaty');\n$wiersz = mysqli_fetch_assoc($wynik);\necho 'Liczba warsztatów: ' . $wiersz['liczba'];\nmysqli_close($db);\n"
+              },
+              {
+                "name": "liczba_z_require.php",
+                "content": "<?php\nrequire __DIR__ . '/polaczenie_include.php';\n\n$wynik = mysqli_query($db, 'SELECT COUNT(*) AS liczba FROM warsztaty');\n$wiersz = mysqli_fetch_assoc($wynik);\necho 'Liczba warsztatów: ' . $wiersz['liczba'];\nmysqli_close($db);\n"
+              }
+            ]
+          },
+          {
+            "label": "Średni",
+            "brief": "Umieść plik z połączeniem w katalogu „wspolne” i dostosuj stałą ścieżkę w <code>require</code>.",
+            "files": [
+              {
+                "name": "polaczenie_include.php",
+                "content": "<?php\n$db = mysqli_connect('localhost', 'root', '', 'pracownia_php');\nmysqli_set_charset($db, 'utf8mb4');\n"
+              },
+              {
+                "name": "liczba_bez_require.php",
+                "content": "<?php\n$db = mysqli_connect('localhost', 'root', '', 'pracownia_php');\nmysqli_set_charset($db, 'utf8mb4');\n\n$wynik = mysqli_query($db, 'SELECT COUNT(*) AS liczba FROM warsztaty');\n$wiersz = mysqli_fetch_assoc($wynik);\necho 'Liczba warsztatów: ' . $wiersz['liczba'];\nmysqli_close($db);\n"
+              },
+              {
+                "name": "liczba_z_require.php",
+                "content": "<?php\nrequire __DIR__ . '/polaczenie_include.php';\n\n$wynik = mysqli_query($db, 'SELECT COUNT(*) AS liczba FROM warsztaty');\n$wiersz = mysqli_fetch_assoc($wynik);\necho 'Liczba warsztatów: ' . $wiersz['liczba'];\nmysqli_close($db);\n"
+              }
+            ]
+          },
+          {
+            "label": "Trudny",
+            "brief": "Utwórz drugi skrypt, który dołącza ten sam plik i zlicza tylko aktywne warsztaty. Wynik powinien wynosić 3.",
+            "files": [
+              {
+                "name": "polaczenie_include.php",
+                "content": "<?php\n$db = mysqli_connect('localhost', 'root', '', 'pracownia_php');\nmysqli_set_charset($db, 'utf8mb4');\n"
+              },
+              {
+                "name": "liczba_bez_require.php",
+                "content": "<?php\n$db = mysqli_connect('localhost', 'root', '', 'pracownia_php');\nmysqli_set_charset($db, 'utf8mb4');\n\n$wynik = mysqli_query($db, 'SELECT COUNT(*) AS liczba FROM warsztaty');\n$wiersz = mysqli_fetch_assoc($wynik);\necho 'Liczba warsztatów: ' . $wiersz['liczba'];\nmysqli_close($db);\n"
+              },
+              {
+                "name": "liczba_z_require.php",
+                "content": "<?php\nrequire __DIR__ . '/polaczenie_include.php';\n\n$wynik = mysqli_query($db, 'SELECT COUNT(*) AS liczba FROM warsztaty');\n$wiersz = mysqli_fetch_assoc($wynik);\necho 'Liczba warsztatów: ' . $wiersz['liczba'];\nmysqli_close($db);\n"
+              }
+            ]
+          }
+        ],
+        "examples": [
+          {
+            "name": "polaczenie_include.php",
+            "content": "<?php\n$db = mysqli_connect('localhost', 'root', '', 'pracownia_php');\nmysqli_set_charset($db, 'utf8mb4');\n"
+          },
+          {
+            "name": "liczba_bez_require.php",
+            "content": "<?php\n$db = mysqli_connect('localhost', 'root', '', 'pracownia_php');\nmysqli_set_charset($db, 'utf8mb4');\n\n$wynik = mysqli_query($db, 'SELECT COUNT(*) AS liczba FROM warsztaty');\n$wiersz = mysqli_fetch_assoc($wynik);\necho 'Liczba warsztatów: ' . $wiersz['liczba'];\nmysqli_close($db);\n"
+          },
+          {
+            "name": "liczba_z_require.php",
+            "content": "<?php\nrequire __DIR__ . '/polaczenie_include.php';\n\n$wynik = mysqli_query($db, 'SELECT COUNT(*) AS liczba FROM warsztaty');\n$wiersz = mysqli_fetch_assoc($wynik);\necho 'Liczba warsztatów: ' . $wiersz['liczba'];\nmysqli_close($db);\n"
+          }
+        ],
+        "gitbook": "https://zstk.gitbook.io/technik-informatyk-inf.03/lekcja-6-polaczenie-z-mysql",
+        "extra": true
       }
     ]
   }
