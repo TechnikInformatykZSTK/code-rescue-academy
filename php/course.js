@@ -604,6 +604,9 @@
         const variants = globalThis.PhpExamVariants || [];
         const selected = variants.find(item => item.id === id);
         const pack = '<a class="action primary" href="Warianty_PHP_INF03.zip" download>Pobierz pliki i bazę (ZIP)</a>';
+        const fixtureNote = '<p class="inf-exam-tip"><strong>Kolejność ma znaczenie.</strong> Na świeżej bazie zrób najpierw ' +
+            '<a href="#warianty/terminy">daty</a> i <a href="#warianty/plik">plik TXT</a>. Dopiero potem wykonaj zapis rezerwacji i korektę. ' +
+            'Po zmianach liczba wyników może być inna i nie musi oznaczać błędu w kodzie.</p>';
         const linkOut = ([label, url]) => '<a href="' + escape(url) + '" target="_blank" rel="noopener noreferrer">' + escape(label) + ' ↗</a>';
         if (!selected) {
             view.innerHTML = '<section class="panel">' + heading('Warianty egzaminacyjne PHP') +
@@ -615,7 +618,7 @@
                 '<a class="practice-card" href="#podrecznik/tabela"><strong>SELECT w tabeli i na liście</strong><span>Pierwsza pętla po rekordach.</span></a>' +
                 '<a class="practice-card" href="#podrecznik/formularze"><strong>Odbiór i sprawdzanie danych</strong><span>GET, filter_input(), null i false.</span></a>' +
                 '<a class="practice-card" href="#podrecznik/ciasteczka"><strong>Ciasteczko</strong><span>Zapamiętaj ustawienie po odświeżeniu.</span></a></div>' +
-                '<h3>Wzorce z arkuszy do przećwiczenia</h3><div class="practice-grid">' +
+                '<h3>Wzorce z arkuszy do przećwiczenia</h3>' + fixtureNote + '<div class="practice-grid">' +
                 variants.map(item => '<a class="practice-card" href="#warianty/' + escape(item.id) + '"><strong>' + escape(item.title) +
                     '</strong><span>' + escape(item.lead) + '</span></a>').join('') + '</div>' +
                 '<h3>Gdy arkusz łączy kilka technologii</h3><p>PHP pobiera i zapisuje dane po stronie serwera. JavaScript może przełączać sekcje albo zmieniać wygląd już wyświetlonej strony. Zacznij od tego, żeby każda część działała oddzielnie. ' +
@@ -634,6 +637,7 @@
             '<p>' + escape(selected.lead) + '</p><div class="actions">' + pack + '<a class="action" href="#warianty">Wszystkie warianty</a></div>' +
             (parentChapter ? '<p class="book-link"><a href="' + bookRoute(parentChapter) + '">Powtórz najpierw temat z podręcznika: ' +
                 escape(parentChapter.title) + '</a></p>' : '') +
+            (['terminy','plik','formularz','korekta'].includes(selected.id) ? fixtureNote : '') +
             '<section class="first-try"><h3>Pierwsza próba</h3><p>Z paczki wybierz folder <code>' +
             escape(selected.files[0].name.split('/')[0]) + '</code>. Instrukcja START.txt pokazuje, jak uruchomić go z bazą w XAMPP.</p><p>' + escape(selected.try) +
             '</p><p class="first-result"><strong>Sprawdź wynik.</strong> ' + escape(selected.result) + '</p></section>' +
