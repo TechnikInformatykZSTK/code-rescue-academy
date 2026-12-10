@@ -278,6 +278,47 @@ globalThis.PhpPractice = [
     ]
   },
   {
+    "id": "ciasteczko-od-zera",
+    "title": "Pierwsze ciasteczko: zapamiętaj motyw",
+    "concepts": "Krok po kroku · bez formularza i bez bazy",
+    "lesson": 9,
+    "filename": "motyw.php",
+    "bonus": true,
+    "startWithCode": true,
+    "code": "<?php\nif (isset($_COOKIE['motyw'])) {\n    echo 'Przeglądarka pamięta motyw.';\n} else {\n    setcookie('motyw', 'ciemny', time() + 3600);\n    echo 'Zapisano motyw. Odśwież stronę.';\n}\n",
+    "setup": "W XAMPP włącz tylko Apache. Pobierz motyw.php, zapisz w htdocs/php-inf03 i otwórz localhost/php-inf03/motyw.php.",
+    "task": [
+      "Otwórz plik bez żadnych zmian. Przeczytaj komunikat. Odśwież stronę i sprawdź, co się zmieniło.",
+      "Zmień tylko napis „Przeglądarka pamięta motyw.” na „Motyw jest zapisany.”. Pobierz plik ponownie, zastąp go w htdocs i odśwież.",
+      "Jeśli chcesz powtórzyć pierwsze wejście bez usuwania danych: otwórz plik w nowym oknie prywatnym. Ciasteczko z normalnego okna nie jest tam widoczne."
+    ],
+    "tests": [
+      [
+        "Pierwsze wejście, bez ciasteczka",
+        "Zapisano motyw. Odśwież stronę."
+      ],
+      [
+        "Odświeżenie w tej samej przeglądarce",
+        "Przeglądarka pamięta motyw."
+      ]
+    ],
+    "steps": [
+      [
+        "isset sprawdza, czy dane już przyszły",
+        "Przy pierwszym wejściu przeglądarka nie wysyła ciasteczka motyw, więc PHP wykona część else."
+      ],
+      [
+        "setcookie prosi przeglądarkę o zapamiętanie",
+        "motyw to nazwa, ciemny to wartość, a time() + 3600 oznacza godzinę od teraz. Wywołanie musi być przed wypisaniem HTML."
+      ],
+      [
+        "Po odświeżeniu przeglądarka odsyła ciasteczko",
+        "Dopiero następne żądanie przyniesie motyw w tablicy $_COOKIE. Ten przykład tylko zapamiętuje ustawienie, nie zmienia kolorów strony."
+      ]
+    ],
+    "source": "https://zstk.gitbook.io/technik-informatyk-inf.03/lekcja-12-ciasteczka-w-php"
+  },
+  {
     "id": "ciasteczka",
     "title": "Ciasteczko: licznik w przeglądarce",
     "concepts": "Dodatkowe · setcookie i $_COOKIE",
@@ -313,6 +354,8 @@ globalThis.PhpPractice = [
         "Ustaw nową wartość",
         "setcookie() wysyła instrukcję do przeglądarki. Bieżący wynik wyświetl z lokalnej zmiennej."
       ]
-    ]
+    ],
+    "setup": "Najpierw możesz zrobić krótszy przykład „Pierwsze ciasteczko”. Tu ćwiczysz licznik, czyli następny krok.",
+    "startExample": "ciasteczko-od-zera"
   }
 ];

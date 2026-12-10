@@ -163,13 +163,26 @@
         return '<h2 id="view-heading" tabindex="-1">' + escape(title) + '</h2>';
     }
 
+    function firstTryMarkup(lesson) {
+        const guide = globalThis.PhpFirstSteps?.[lesson.id];
+        if (!guide) return '';
+        const [start, change, result, help] = guide;
+        return '<section class="first-try" aria-labelledby="first-try-title">' +
+            '<p class="eyebrow">NA DOBRY POCZĄTEK</p><h3 id="first-try-title">Pierwsza próba</h3>' +
+            '<ol><li><strong>Uruchom.</strong> ' + escape(start) + '</li>' +
+            '<li><strong>Zmień jedną rzecz.</strong> ' + escape(change) + '</li></ol>' +
+            '<p class="first-result"><strong>Sprawdź wynik.</strong> ' + escape(result) + '</p>' +
+            '<details><summary>Jeśli nie działa</summary><p>' + escape(help) + '</p>' +
+            '<p>Po zmianie kodu pobierz plik ponownie, zastąp go w htdocs i odśwież stronę na localhost.</p></details></section>';
+    }
+
     function showLesson({lesson, stage, level}) {
         const {id, group, title, overview} = lesson;
         const data = record(id);
         const stepStatus = [data.theory, data.lab, data.quiz, missionCount(data) >= (id === 16 ? 3 : 1)];
         const panelTitle = stages.find(step => step[0] === stage)[1];
         const index = stages.findIndex(step => step[0] === stage);
-        const next = index < 3 ? '<a class="action" href="' + to(id, stages[index + 1][0]) + '">Dalej · ' + stages[index + 1][1] + '</a>' : '';
+        const next = index < 3 ? '<a class="action" href="' + to(id, stages[index + 1][0]) + '">' + (stage === 'laboratorium' ? 'Quiz (dla chętnych)' : 'Dalej · ' + stages[index + 1][1]) + '</a>' : '';
         const previousLesson = id > 1 ? '<a class="action" href="' + to(id - 1) + '">← Poprzednia lekcja</a>' :
             '<a class="action" href="#start">← Start PHP</a>';
         const nextLesson = id !== 16 && id < lessons.length ? '<a class="action primary" href="' + to(id + 1) + '">Następna lekcja →</a>' :
@@ -193,10 +206,19 @@
         if (stage === 'misje') return showMission(lesson, data, panel, level);
         const theory = stage === 'teoria';
         const key = theory ? 'theory' : 'lab';
-        panel.innerHTML = '<div class="reading">' + lesson[key]
+        const explanation = '<div class="reading">' + lesson[key]
             .replaceAll('<table>', '<div class="table-wrap"><table>')
-            .replaceAll('</table>', '</table></div>') + '</div>' +
-            (theory ? '' : '<div id="editor-mount"></div>') +
+            .replaceAll('</table>', '</table></div>') + '</div>';
+        const firstTry = !theory && firstTryMarkup(lesson);
+        let exercise = explanation + '<div id="editor-mount"></div>';
+        if (firstTry) {
+            exercise = firstTry + '<div id="editor-mount"></div>' + (id === 16 ? explanation :
+                '<details class="full-exercise"><summary>Kolejny krok – pełne ćwiczenie</summary>' + explanation + '</details>');
+        }
+        panel.innerHTML = (theory ? (
+            globalThis.PhpFirstSteps?.[id] ? '<p class="start-action"><a class="action primary" href="' +
+                to(id, 'laboratorium') + '">Otwórz gotowy kod i zrób pierwszą próbę</a></p>' + explanation : explanation
+        ) : exercise) +
             '<div class="completion"><label class="check-label"><input id="stage-done" type="checkbox"' +
             (data[key] ? ' checked' : '') + '>' + (theory ? 'Przeczytałam / przeczytałem teorię' : 'Wykonałam / wykonałem laboratorium w XAMPP') +
             '</label>' + next + '</div><p class="save-status" id="stage-status" role="status"></p>';
@@ -481,7 +503,7 @@
             view.innerHTML = '<section class="panel" aria-labelledby="view-heading">' + heading('Przykłady INF.03') +
                 '<p>Cztery autorskie zadania w stylu części praktycznej. Zacznij od polecenia, a po próbie porównaj swoją pracę z oczekiwanym wynikiem i rozwiązaniem.</p>' +
                 '<p class="muted">Cztery przykłady egzaminacyjne korzystają z bazy <code>pracownia_php</code>. W każdym pliku pokazano pełne połączenie z bazą. Paczkę rozpakuj w <code>htdocs</code> i uruchamiaj przez <code>localhost</code>.</p>' +
-                cardsFor(practice.filter(example=>!example.bonus)) + '<h3>Na później: tekst w HTML, sesje i ciasteczka</h3>' +
+                cardsFor(practice.filter(example=>!example.bonus)) + '<h3>Krótkie przykłady dodatkowe: tekst w HTML, sesje i ciasteczka</h3>' +
                 cardsFor(practice.filter(example=>example.bonus)) + '<div class="actions">' + archive +
                 '<a class="action" href="' + to(16, 'laboratorium') + '">Pełny arkusz „Szkolna wypożyczalnia”</a></div></section>';
             return;
@@ -498,17 +520,21 @@
             '<p class="eyebrow">' + escape(selected.concepts) + '</p>' + heading(selected.title) +
             '<div class="reading"><h3>Polecenie</h3>' +
             (selected.setup ? '<p class="note">' + escape(selected.setup) + '</p>' : '') +
+            (selected.startExample ? '<p><a href="#przyklady/' + escape(selected.startExample) + '">Otwórz prostszy przykład</a></p>' : '') +
+            (selected.startWithCode ? '<p><button class="primary" type="button" id="download-first-example">Pobierz gotowy ' +
+                escape(selected.filename) + '</button></p>' : '') +
             '<ol>' + selected.task.map(task => '<li>' + escape(task) + '</li>').join('') + '</ol>' +
             (selected.preview ? renderTable(selected.preview) : '') + tests +
-            '<details class="practice-solution"><summary>Rozwiązanie krok po kroku</summary>' + steps +
+            '<details class="practice-solution"><summary>' + (selected.startWithCode ? 'Zobacz kod i wyjaśnienie' : 'Rozwiązanie krok po kroku') + '</summary>' + steps +
             '<h3><code>' + escape(selected.filename) + '</code></h3><pre><code class="language-php">' + escape(selected.code) + '</code></pre>' +
             '<button type="button" id="download-example">Pobierz ' + escape(selected.filename) + '</button></details></div>' +
             '<div class="actions"><a class="action" href="#przyklady">← Wszystkie przykłady</a>' +
             '<a class="action" href="' + to(selected.lesson) + '">Powtórz teorię z lekcji ' + selected.lesson + '</a>' +
             (selected.source ? '<a class="action" href="' + escape(selected.source) + '" target="_blank" rel="noopener noreferrer">Rozdział GitBook ↗</a>' : '') +
             (selected.bonus ? '' : archive) + '</div></section>';
-        document.getElementById('download-example').addEventListener('click', () =>
-            download(selected.filename, selected.code));
+        for (const id of ['download-example','download-first-example']) {
+            document.getElementById(id)?.addEventListener('click', () => download(selected.filename, selected.code));
+        }
     }
 
     function showMaterials() {

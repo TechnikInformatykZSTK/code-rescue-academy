@@ -230,3 +230,16 @@ input[type="radio"], input[type="checkbox"] { accent-color: var(--accent); }
     .editor-frame.has-highlight .editor-backdrop { display: none; }
     .editor-frame.has-highlight .editor { color: CanvasText; caret-color: CanvasText; }
 }
+
+
+/* Short entry path; full lab stays available below the editor. */
+.first-try { border: 1px solid #33586a; border-radius: 12px; background: #11252e; padding: 1rem; margin: 0 0 1rem; max-width: 88ch; }
+.first-try h3 { margin: .25rem 0 .65rem; }
+.first-try ol { padding-inline-start: 1.4rem; margin: 0; }
+.first-try li + li { margin-top: .5rem; }
+.first-try .first-result { border-left: 3px solid var(--accent); background: #102129; border-radius: 5px; padding: .6rem .8rem; }
+.first-try p, .first-try li { overflow-wrap: anywhere; }
+.first-try details p { margin: .6rem 0 0; }
+.first-try summary, .full-exercise summary { cursor: pointer; font-weight: 700; padding-block: .35rem; }
+.full-exercise { border: 1px solid var(--line); padding: .65rem 1rem; border-radius: .65rem; margin: 1rem 0; }
+.start-action { margin-block: .2rem 1rem; }
