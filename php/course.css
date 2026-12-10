@@ -243,3 +243,15 @@ input[type="radio"], input[type="checkbox"] { accent-color: var(--accent); }
 .first-try summary, .full-exercise summary { cursor: pointer; font-weight: 700; padding-block: .35rem; }
 .full-exercise { border: 1px solid var(--line); padding: .65rem 1rem; border-radius: .65rem; margin: 1rem 0; }
 .start-action { margin-block: .2rem 1rem; }
+
+/* The textbook path is the default; older exercise links remain available. */
+.book-index { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,240px),1fr)); gap: 12px; margin-top: 16px; }
+.book-index-group { padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel2); }
+.book-index-group h3 { margin: 0 0 8px; font-size: 15px; }
+.book-index-group ul { padding-left: 18px; margin: 0; }
+.book-index-group li + li { margin-top: 4px; }
+.book-home { margin-bottom: 18px; }
+.book-hero .actions, .start-panel .actions { margin-top: 15px; align-items: center; }
+.book-work h3:first-child { margin-top: 0; }
+.book-work .first-try { margin-top: 16px; }
+.legacy-nav { opacity: .9; }

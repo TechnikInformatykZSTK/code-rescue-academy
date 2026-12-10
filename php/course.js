@@ -5,7 +5,14 @@
     const lessons = groups.flatMap(group => group.lessons);
     const coreLessons = lessons.filter(({id}) => id <= 16);
     const practice = globalThis.PhpPractice;
+    const book = globalThis.PhpBook;
+    const bookRoute = chapter => '#podrecznik/' + chapter.slug;
+    const bookFor = id => book.chapters.find(chapter => chapter.labs.some(([lab]) => id === lab));
+    const bookPack = 'Cwiczenia_PHP_GitBook_INF03.zip';
+    const bookStore = 'code_rescue_php_gitbook_drafts_v1';
+    const bookState = {drafts:Object.create(null)};
     const pageTitles = {
+        podrecznik: 'PHP według GitBooka',
         start: 'Start PHP',
         przyklady: 'Przykłady INF.03',
         warianty: 'Warianty egzaminacyjne PHP',
@@ -65,6 +72,13 @@
     }
 
     try {
+        const oldBook = JSON.parse(localStorage.getItem(bookStore) || '{}');
+        for (const chapter of book.chapters) {
+            for (const name of chapter.files) {
+                const key = chapter.slug + ':' + name.split('/').pop();
+                if (typeof oldBook?.[key] === 'string') bookState.drafts[key] = oldBook[key].slice(0,250000);
+            }
+        }
         const saved = localStorage.getItem(storeKey);
         if (saved) records = decode(JSON.parse(saved));
     } catch {
@@ -113,6 +127,19 @@
             escape(lesson.title) + (lesson.extra ? ' <span class="optional-badge">Dodatkowe</span>' : '') + '</a>' ).join('') + '</details>'
     ).join('');
 
+    const bookRanges = [
+        ['Podstawy PHP',0,5],
+        ['MySQL i formularze',5,8],
+        ['Wyświetlanie i modyfikacja danych',8,14],
+        ['Ciasteczka i sesje',14,16]
+    ];
+    document.getElementById('book-nav').innerHTML = bookRanges.map(([title,start,end]) =>
+        '<details class="course-group"><summary>' + escape(title) + '</summary>' +
+        book.chapters.slice(start,end).map(chapter =>
+            '<a class="lesson-link" data-chapter="' + chapter.slug + '" href="' + bookRoute(chapter) + '">' +
+            '<span class="lesson-num">' + escape(chapter.number) + '</span>' + escape(chapter.title) + '</a>').join('') +
+        '</details>').join('');
+
     function route() {
         const hash = location.hash.slice(1);
         const [page, exampleId] = hash.split('/');
@@ -133,14 +160,17 @@
 
     function render(focus = false) {
         const current = route();
+        const visibleChapter = current.lesson ? bookFor(current.lesson.id)?.slug : current.page === 'podrecznik' ? current.exampleId : null;
         for (const link of navigation.querySelectorAll('a')) {
-            const active = link.dataset.lesson ? Number(link.dataset.lesson) === current.lesson?.id :
-                link.hash === '#' + current.page;
+            const active = link.dataset.chapter ? link.dataset.chapter === visibleChapter : link.dataset.lesson ?
+                Number(link.dataset.lesson) === current.lesson?.id : link.hash === '#' + current.page;
             if (active) {
                 link.setAttribute('aria-current', 'page');
-                if (current.lesson?.id !== previousLesson) {
+                if (link.dataset.chapter || current.lesson?.id !== previousLesson) {
                     const group = link.closest('.course-group');
                     if (group) group.open = true;
+                    const legacy = link.closest('.legacy-nav');
+                    if (legacy) legacy.open = true;
                 }
             } else {
                 link.removeAttribute('aria-current');
@@ -149,7 +179,9 @@
         previousLesson = current.lesson?.id;
         if (current.page === 'start') {
             view.replaceChildren(document.getElementById('course-start').content.cloneNode(true));
-        } else if (current.page === 'przyklady') showPractice(current.exampleId);
+            document.getElementById('book-overview').innerHTML = bookIndex();
+        } else if (current.page === 'podrecznik') showBook(current.exampleId);
+        else if (current.page === 'przyklady') showPractice(current.exampleId);
         else if (current.page === 'warianty') showExamVariants(current.exampleId);
         else if (current.page === 'postepy') showProgress();
         else if (current.page === 'materialy') showMaterials();
@@ -163,6 +195,68 @@
 
     function heading(title) {
         return '<h2 id="view-heading" tabindex="-1">' + escape(title) + '</h2>';
+    }
+
+    const bookExternal = (url, label) => '<a href="' + escape(url) + '" target="_blank" rel="noopener noreferrer">' +
+        escape(label) + ' ↗</a>';
+    const bookDownload = '<a class="action" href="' + bookPack + '" download>Pobierz pliki i bazy ZIP</a>';
+
+    function bookIndex() {
+        return bookRanges.map(([title,start,end]) => '<div class="book-index-group"><h3>' + escape(title) + '</h3><ul>' +
+            book.chapters.slice(start,end).map(chapter => '<li><a href="' + bookRoute(chapter) + '">' +
+                escape(chapter.number + '. ' + chapter.title) + '</a></li>').join('') + '</ul></div>').join('');
+    }
+
+    function showBook(slug) {
+        const chapter = book.chapters.find(entry => entry.slug === slug);
+        if (!chapter) {
+            view.innerHTML = '<section class="panel" aria-labelledby="view-heading">' + heading('Ćwiczenia do GitBooka') +
+                '<p>Wybierz ten sam temat, który masz otwarty w podręczniku. Niektóre tematy mają w GitBooku ten sam numer, dlatego sprawdź też tytuł.</p>' +
+                '<div class="actions">' + bookDownload + '</div><div class="book-index">' + bookIndex() + '</div></section>';
+            return;
+        }
+        const position = book.chapters.indexOf(chapter);
+        const previous = book.chapters[position - 1];
+        const next = book.chapters[position + 1];
+        const files = chapter.files.map(path => ({name:path.split('/').pop(), content:globalThis.PhpBookFiles[path]}));
+        const optional = chapter.labs.concat(chapter.links.map(item => [item.href,item.label]));
+        const extraDetail = {
+            polaczenie: 'Blok try/catch pokazuje uczniowi krótki komunikat, gdy PHP zgłosi problem przy łączeniu. Na początku zmieniaj tylko ostatni argument funkcji. Nazwa sklep_gitbook_inf03 zastępuje sklep, żeby przykładowa baza nie nadpisywała Twojej.',
+            select: 'Najpierw przeczytaj linię z SQL. W while zmienna $rekord dostaje za każdym razem inną tablicę. htmlspecialchars() dotyczy tylko wyświetlanego tekstu, nie zmienia SELECT; jego osobne omówienie znajdziesz w linku pod edytorem.',
+            formularze: 'Zamień wszystkie trzy wystąpienia $_POST w odbior.php. is_string() odróżnia jedną wartość tekstową od tablicy. htmlspecialchars() na końcu traktuje imię jako tekst, a nie HTML; nie zmienia tego, co przyszło z formularza.',
+            modyfikacja: 'IGNORE pozwala ponownie uruchomić próbę, jeśli wiersz 900 już istnieje; nie tworzy duplikatu. Nie jest wymaganym dodatkiem do każdego INSERT. UPDATE i DELETE mają warunek na numer i nazwę, żeby dotykały tylko wiersza próbnego.',
+            aktorzy: 'basename() zostawia nazwę pliku, a rawurlencode() koduje ją do adresu. alt jest pusty, bo imię widnieje tuż obok obrazu. FILTER_VALIDATE_INT sprawia, że do SELECT trafia liczba; gdy parametru brak, wynikiem jest null, a gdy jest błędny — false. JOIN łączy filmy z wpisami dla wybranego aktora.',
+            ciasteczka: '?? podstawia zero przy pierwszej wizycie, (int) zmienia tekst na liczbę, a ++ dodaje 1. time() + 3600 oznacza godzinę od teraz. Do setcookie() podajemy tekst: (string) zamienia na niego liczbę.',
+            sesje: 'session_start() musi być przed wypisywaniem HTML. W linku ?zeruj=1 liczy się obecność parametru zeruj. unset() usuwa zapis licznika, a kolejne linie zaczynają liczenie od 1.'
+        };
+        view.innerHTML = '<section class="lesson-path book-hero" aria-label="Wybrany rozdział">' +
+            '<p class="eyebrow">ĆWICZENIA DO GITBOOKA · LEKCJA ' + escape(chapter.number) + '</p>' + heading(chapter.title) +
+            '<p>' + escape(chapter.goal) + '</p><div class="actions">' +
+            bookExternal(chapter.url,'Otwórz tę lekcję w GitBooku') + bookDownload + '</div></section>' +
+            '<section class="panel reading book-work"><h3>Co robi kod?</h3><p>' + escape(chapter.why) + '</p>' +
+            '<div class="first-try"><h3>Pierwsza próba</h3>' +
+            '<ol><li><strong>Uruchom:</strong> <code>' + escape(chapter.files[0]) + '</code> przez Apache w folderze ' +
+            '<code>htdocs/gitbook-php</code>.' +
+            (chapter.sql ? ' Najpierw uruchom również MySQL i zaimportuj <code>' + escape(chapter.sql) + '</code> w phpMyAdmin.' : '') +
+            '</li><li><strong>Zmień jedną rzecz:</strong> ' + escape(chapter.task) + '</li></ol>' +
+            '<p class="first-result"><strong>Spodziewany wynik:</strong> ' + escape(chapter.result) + '</p></div>' +
+            '<div id="editor-mount"></div>' +
+            (extraDetail[slug] ? '<details class="full-exercise" open><summary>Rozłóż trudniejsze linie na części</summary><p>' +
+                escape(extraDetail[slug]) + '</p></details>' : '') +
+            (chapter.sql ? '<details class="full-exercise"><summary>Pokaż plik SQL do importu</summary><pre><code class="language-sql">' +
+                escape(globalThis.PhpBookFiles[chapter.sql]) + '</code></pre></details>' : '') +
+            (optional.length ? '<details class="full-exercise"><summary>Po pierwszej próbie: dalsze ćwiczenia i warianty</summary><ul>' +
+                optional.map(([id,label]) => '<li>' + (typeof id === 'string' && id.startsWith('https:') ?
+                    bookExternal(id,label) : '<a href="' + escape(typeof id === 'number' ? to(id, [17,18].includes(id) ? 'teoria' : 'laboratorium') : id) +
+                    '">' + escape(label) + '</a>') + '</li>').join('') + '</ul></details>' : '') +
+            '</section><nav class="previous-next" aria-label="Rozdziały podręcznika"><div><a class="action" href="' +
+            (previous ? bookRoute(previous) : '#podrecznik') + '">' +
+            (previous ? '← ' + escape(previous.title) : '← Spis tematów') + '</a></div><a class="action primary" href="' +
+            (next ? bookRoute(next) : '#warianty') + '">' + (next ? escape(next.title) : 'Powtórka: warianty INF.03') + ' →</a></nav>';
+        mountEditor(files, chapter.slug, bookState, () => {
+            try { localStorage.setItem(bookStore, JSON.stringify(bookState.drafts)); return true; }
+            catch { return false; }
+        });
     }
 
     function firstTryMarkup(lesson) {
@@ -185,16 +279,20 @@
         const panelTitle = stages.find(step => step[0] === stage)[1];
         const index = stages.findIndex(step => step[0] === stage);
         const next = index < 3 ? '<a class="action" href="' + to(id, stages[index + 1][0]) + '">' + (stage === 'laboratorium' ? 'Quiz (dla chętnych)' : 'Dalej · ' + stages[index + 1][1]) + '</a>' : '';
-        const previousLesson = id > 1 ? '<a class="action" href="' + to(id - 1) + '">← Poprzednia lekcja</a>' :
+        const chapter = bookFor(id);
+        const previousLesson = chapter ? '<a class="action" href="' + bookRoute(chapter) + '">← Rozdział: ' + escape(chapter.title) + '</a>' : id > 1 ? '<a class="action" href="' + to(id - 1) + '">← Poprzednia lekcja</a>' :
             '<a class="action" href="#start">← Start PHP</a>';
-        const nextLesson = id !== 16 && id < lessons.length ? '<a class="action primary" href="' + to(id + 1) + '">Następna lekcja →</a>' :
+        const followingChapter = chapter && book.chapters[book.chapters.indexOf(chapter) + 1];
+        const nextLesson = chapter ? '<a class="action primary" href="' + (followingChapter ? bookRoute(followingChapter) : '#warianty') +
+            '">' + (followingChapter ? escape(followingChapter.title) : 'Powtórka INF.03') + ' →</a>' : id !== 16 && id < lessons.length ? '<a class="action primary" href="' + to(id + 1) + '">Następna lekcja →</a>' :
             '<a class="action primary" href="#postepy">Zobacz postępy</a>';
 
         view.innerHTML = '<section class="lesson-path" aria-label="Wybrana lekcja"><p class="eyebrow">' +
-            escape(group.toUpperCase()) + ' · LEKCJA ' + id + (id <= 16 ? ' / ' + coreLessons.length : '') + '</p><h2>' +
+            escape(group.toUpperCase()) + ' · ĆWICZENIE W CODE RESCUE' + '</p><h2>' +
             escape(title) + '</h2>' + overview +
             (lesson.extra ? '<p class="optional-badge">Lekcja dodatkowa</p>' : '') +
-            '<p class="book-link"><a href="' + escape(lesson.gitbook) + '" target="_blank" rel="noopener noreferrer">Czytaj dalej w GitBooku ↗</a></p>' +
+            '<p class="book-link"><a href="' + escape(chapter ? chapter.url : lesson.gitbook) + '" target="_blank" rel="noopener noreferrer">' +
+            (chapter ? 'GitBook: ' + escape(chapter.number + '. ' + chapter.title) : 'Powiązany temat w GitBooku') + ' ↗</a></p>' +
             '<nav class="stages" aria-label="Etapy lekcji">' +
             stages.map(([key, label], i) => '<a href="' + to(id, key) + '"' +
                 (key === stage ? ' aria-current="page"' : '') + '><span aria-hidden="true">' + (stepStatus[i] ? '✓' : i + 1) +
@@ -282,7 +380,7 @@
         }
     }
 
-    function mountEditor(files, area, data) {
+    function mountEditor(files, area, data, saveDraft = save) {
         const mount = document.getElementById('editor-mount');
         mount.innerHTML = '<section class="editor-wrap" aria-labelledby="editor-title">' +
             '<header class="editor-head"><div><p class="eyebrow">Pracownia PHP</p>' +
@@ -353,7 +451,7 @@
         editor.addEventListener('scroll',scroll,{passive:true});
         editor.addEventListener('input', () => {
             data.drafts[key()] = editor.value;
-            const message = save() ? 'Zapisano szkic w przeglądarce.' : inMemoryMessage;
+            const message = saveDraft() ? 'Zapisano szkic w przeglądarce.' : 'Nie udało się zapisać szkicu. Pobierz plik przed zamknięciem strony.';
             if (status.textContent !== message) status.textContent = message;
             if (!raf) raf = requestAnimationFrame(paint);
         });
@@ -506,10 +604,10 @@
                 '<p class="note">Poniżej są autorskie ćwiczenia oparte na powtarzających się poleceniach z arkuszy. Nie są listą wszystkich możliwych zadań CKE. Przykłady uruchamiaj lokalnie w XAMPP, nie w edytorze na stronie.</p>' +
                 '<div class="actions">' + pack + '</div>' +
                 '<h3>Jeśli dopiero zaczynasz</h3><div class="practice-grid">' +
-                '<a class="practice-card" href="#lekcja-11/teoria"><strong>Połączenie z bazą</strong><span>Najpierw import SQL i mysqli_connect.</span></a>' +
-                '<a class="practice-card" href="#lekcja-12/laboratorium"><strong>SELECT w tabeli i na liście</strong><span>Pierwsza pętla po rekordach.</span></a>' +
-                '<a class="practice-card" href="#lekcja-13/teoria"><strong>Odbiór i sprawdzanie danych</strong><span>GET, filter_input(), null i false.</span></a>' +
-                '<a class="practice-card" href="#przyklady/ciasteczko-od-zera"><strong>Ciasteczko</strong><span>Zapamiętaj ustawienie po odświeżeniu.</span></a></div>' +
+                '<a class="practice-card" href="#podrecznik/polaczenie"><strong>Połączenie z bazą</strong><span>Najpierw import SQL i mysqli_connect.</span></a>' +
+                '<a class="practice-card" href="#podrecznik/tabela"><strong>SELECT w tabeli i na liście</strong><span>Pierwsza pętla po rekordach.</span></a>' +
+                '<a class="practice-card" href="#podrecznik/formularze"><strong>Odbiór i sprawdzanie danych</strong><span>GET, filter_input(), null i false.</span></a>' +
+                '<a class="practice-card" href="#podrecznik/ciasteczka"><strong>Ciasteczko</strong><span>Zapamiętaj ustawienie po odświeżeniu.</span></a></div>' +
                 '<h3>Wzorce z arkuszy do przećwiczenia</h3><div class="practice-grid">' +
                 variants.map(item => '<a class="practice-card" href="#warianty/' + escape(item.id) + '"><strong>' + escape(item.title) +
                     '</strong><span>' + escape(item.lead) + '</span></a>').join('') + '</div>' +
@@ -520,9 +618,15 @@
                 linkOut(['Informator CKE','https://bip.cke.gov.pl/attachments/download/8553#page=41']) + '.</p></section>';
             return;
         }
+        const fromBook = {katalog:'aktorzy', formularz:'formularze', szukaj:'formularze',
+            koszyk:'formularze', korekta:'modyfikacja', panel:'sesje', terminy:'formularze',
+            agregaty:'select', plik:'select', losowanie:'select'};
+        const parentChapter = book.chapters.find(chapter => chapter.slug === fromBook[selected.id]);
         const references = [selected.exam, selected.more, selected.gitbook && ['Powiązany rozdział w GitBooku',selected.gitbook]].filter(Boolean);
         view.innerHTML = '<section class="panel"><p class="eyebrow">PHP · WARIANT EGZAMINACYJNY</p>' + heading(selected.title) +
             '<p>' + escape(selected.lead) + '</p><div class="actions">' + pack + '<a class="action" href="#warianty">Wszystkie warianty</a></div>' +
+            (parentChapter ? '<p class="book-link"><a href="' + bookRoute(parentChapter) + '">Powtórz najpierw temat z podręcznika: ' +
+                escape(parentChapter.title) + '</a></p>' : '') +
             '<section class="first-try"><h3>Pierwsza próba</h3><p>Z paczki wybierz folder <code>' +
             escape(selected.files[0].name.split('/')[0]) + '</code>. Instrukcja START.txt pokazuje, jak uruchomić go z bazą w XAMPP.</p><p>' + escape(selected.try) +
             '</p><p class="first-result"><strong>Sprawdź wynik.</strong> ' + escape(selected.result) + '</p></section>' +
@@ -584,7 +688,7 @@
             '<div class="reading"><p>Rozpakuj pliki ucznia i skopiuj wybrany projekt do folderu <code>htdocs</code>. Przykłady z bazy uruchamiaj przez <code>localhost</code>. Przykład z wyświetlaniem tekstu, sesje i ciasteczka z paczki przykładów wymagają tylko Apache.</p>' +
             '<ul><li><strong>Ćwiczenia</strong> · pierwsze skrypty PHP, plik do debugowania i baza <code>pracownia_php.sql</code>.</li>' +
             '<li><strong>Arkusz „Szkolna wypożyczalnia”</strong> · makieta, CSS, plik kwerend i baza <code>wypozyczalnia.sql</code>.</li></ul></div>' +
-            '<div class="actions"><a class="action primary" href="Pliki_ucznia_PHP_INF03.zip" download>Pobierz pliki ucznia (ZIP)</a>' +
+            '<div class="actions">' + bookDownload + '<a class="action primary" href="Pliki_ucznia_PHP_INF03.zip" download>Pobierz pliki ucznia (ZIP)</a>' +
             '<a class="action" href="Przyklady_PHP_INF03.zip" download>Pobierz przykłady INF.03 (ZIP)</a>' +
             '<a class="action" href="' + to(16, 'laboratorium') + '">Otwórz arkusz</a></div></section>';
     }
