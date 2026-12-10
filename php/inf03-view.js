@@ -16,6 +16,7 @@ globalThis.PhpInfView = ({view, navigation, book, lessons, bookState, bookStore,
     const pack='<a class="action" href="Cwiczenia_PHP_GitBook_INF03.zip" download>Pobierz pliki i bazy ZIP</a>';
     const progressKey='code_rescue_php_inf03_progress_v1';
     const missionKey='code_rescue_php_inf03_missions_v1';
+    const lastKey='code_rescue_php_inf03_last_v1';
     const progress=Object.create(null), missionState={drafts:Object.create(null)};
     const state=slug=>progress[slug]??={};
     const done=u=>stages.filter(([stage])=>state(u.slug)[stage]).length;
@@ -101,6 +102,15 @@ globalThis.PhpInfView = ({view, navigation, book, lessons, bookState, bookStore,
                 key==='egzamin'?['egzamin','warianty','przyklady'].includes(page)||[15,16].includes(legacy):key===page;
             if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
         }
+    }
+    function resume(){
+        const last=load(lastKey);
+        const unit=find(last.slug);
+        const link=document.getElementById('inf-resume');
+        if(!unit||!stages.some(([stage])=>stage===last.stage)||!link)return;
+        link.href=to(unit.slug,last.stage);
+        link.textContent='Wróć: '+unit.title;
+        link.hidden=false;
     }
     const progressHTML=u=>'<b>Postęp: '+done(u)+' / 4</b><progress value="'+done(u)+'" max="4" aria-label="Ukończone etapy"></progress>';
     function mark(u,stage,value){
@@ -216,24 +226,52 @@ globalThis.PhpInfView = ({view, navigation, book, lessons, bookState, bookStore,
             '<p>'+external(explain.source,'GitBook ZSTK: Cudzysłowy w PHP')+' · '+external('https://www.php.net/manual/en/language.types.string.php','Dokumentacja PHP: tekst')+'</p></section>';
     }
 
-    function workspace(u,s,stage){
+    const flow=globalThis.PhpLabFlow;
+    function workspace(u,s,stage,launch){
         const lab=stage==='laboratorium';
-        const download=u.slug==='require'?'<a class="action" href="Pliki_ucznia_PHP_INF03.zip" download>Pobierz bazę warsztatów (ZIP)</a>':u.slug==='walidacja'?'':pack;
-        const setup=u.slug==='require'?'':' Zapisz pliki w folderze <code>htdocs/gitbook-php</code>'+
-            (u.slug==='szczegoly'?' w podfolderze <code>11-kino</code>':u.slug==='formularze'?' w podfolderze <code>08-formularz</code>':'')+'.';
-        return '<div class="inf-workspace"><div><div class="inf-instruction"><p class="eyebrow">'+
-            (lab?'URUCHOM → ZMIEŃ → SPRAWDŹ':'TERAZ TWOJA KOLEJ')+'</p><h3>'+(lab?'Pierwsza próba':'Polecenie w stylu INF.03')+
-            '</h3><p>'+e(lab?s.task:u.mission)+'</p><p>Plik startowy: <code>'+e(s.files[0])+'</code>.'+setup+
-            (s.sql?' Najpierw zaimportuj <code>'+e(s.sql)+'</code> w phpMyAdmin.':'')+'</p><p>Otwórz przez <code>localhost</code>.</p>'+ (examples[u.slug]?'<p><a href="'+to(u.slug,'teoria')+'">Porównaj pełne skrypty w teorii →</a></p>':'')+
-            (lab && u.slug==='pierwszy-skrypt'?'<p>Potem wybierz <code>cudzyslowy.php</code>, zmień tylko Anna na swoje imię i porównaj trzy pierwsze wyniki.</p>':'')+
-            (lab?'':'<p class="muted">Szkic misji zapisuje się osobno od laboratorium.</p>')+
-            '</div><div id="editor-mount"></div></div><aside class="inf-result"><p class="eyebrow">WYNIK I KONTROLA</p><h3>Co ma się pojawić?</h3><p>'+
-            e(lab?s.result:u.expected)+'</p><details><summary>Jeśli wynik jest inny</summary><p>Sprawdź adres localhost, folder i nazwę pliku. Przy bazie upewnij się, że MySQL działa i że zaimportowano właściwy plik SQL.</p></details>'+
-            (download?'<div class="actions">'+download+'</div>':'')+
+        const setup=launch.archive==='Pliki_ucznia_PHP_INF03.zip' ?
+            'Utwórz folder <code>'+e(flow.windowsPath(launch.base))+'</code> i pobierz do niego wszystkie trzy pliki PHP z edytora. W ZIP-ie znajdziesz bazę warsztatów.' :
+            launch.archive ? 'Rozpakuj folder <code>gitbook-php</code> z ZIP do <code>C:\\xampp\\htdocs</code>. Zachowaj podfoldery i nazwy plików.' :
+            'Pobierz plik z edytora i zapisz go w folderze <code>'+e(flow.windowsPath(launch.base))+'</code>. Jeśli go nie ma, utwórz go.';
+        const download=launch.archive?'<a class="action" href="'+launch.archive+'" download>'+
+            (u.slug==='require'?'Pobierz bazę warsztatów (ZIP)':'Pobierz pliki i bazy ZIP')+'</a>':'';
+        const address=flow.localURL(launch.entry);
+        return '<div class="inf-workspace inf-workspace-steps">'+
+            '<section class="inf-instruction" aria-labelledby="inf-trial"><p class="eyebrow">'+
+            (lab?'URUCHOM → ZMIEŃ → SPRAWDŹ':'TERAZ TWOJA KOLEJ')+'</p><h3 id="inf-trial">'+(lab?'Pierwsza próba':'Polecenie w stylu INF.03')+
+            '</h3><p>'+e(lab?s.task:u.mission)+'</p><p><strong>Zacznij od:</strong> <code>'+e(s.files[0])+'</code>.</p>'+
+            '<details class="inf-prep"'+(lab&&['pierwszy-skrypt','polaczenie'].includes(u.slug)?' open':'')+'><summary>Przygotowanie XAMPP i potrzebne pliki</summary><ol>'+
+            '<li>'+setup+'</li><li>Uruchom <strong>Apache</strong>'+(launch.importSQL?' oraz <strong>MySQL</strong>. Zaimportuj <code>'+e(launch.importSQL)+'</code> w phpMyAdmin.':'. Do tej próby baza nie jest potrzebna.')+
+            '</li><li>Po zapisaniu plików otwórz <a href="'+e(address)+'" target="_blank" rel="noopener noreferrer">'+e(address)+'</a>.</li></ol>'+
             (s.sql?'<details><summary>Pokaż SQL do importu</summary><pre><code class="language-sql">'+e(globalThis.PhpBookFiles[s.sql])+'</code></pre></details>':'')+
-            '</aside></div>';
+            '</details>'+(download?'<div class="actions">'+download+'</div>':'')+
+            (lab?'':'<p class="muted">Szkic misji zapisuje się osobno od laboratorium.</p>')+'</section>'+
+            '<aside class="inf-result"><p class="eyebrow">WYNIK I KONTROLA</p><h3>Co ma się pojawić?</h3><p>'+
+            e(lab?s.result:u.expected)+'</p><details class="inf-troubleshoot"><summary>Utknąłem: znajdź swój objaw</summary><dl>'+
+            launch.checks.map(([name,fix])=>'<dt>'+e(name)+'</dt><dd>'+e(fix)+'</dd>').join('')+'</dl></details></aside>'+
+            '<div class="inf-editor-area"><div id="inf-launched-file" class="inf-launched-file" aria-live="polite"></div><div id="editor-mount"></div></div></div>';
     }
+
+    function mountWorkspace(u,s,stage,launch){
+        const lab=stage==='laboratorium';
+        mountEditor(s.snippets,lab?(s.slug||u.slug):u.slug,lab?bookState:missionState,persist,{
+            onFileChange(file){
+                const current=launch.files[file.name];
+                const entry=launch.entryOnly.includes(file.name)?launch.entry:current;
+                const address=flow.localURL(entry);
+                const note=document.getElementById('inf-launched-file');
+                note.innerHTML='<p><strong>Zapisz wybrany plik jako:</strong> <code>'+e(flow.windowsPath(current))+'</code></p>'+
+                    '<p><strong>'+(entry===current?'Otwórz po zapisaniu:':'Zacznij od pliku głównego:')+'</strong> <a href="'+e(address)+'" target="_blank" rel="noopener noreferrer">'+
+                    e(address)+'</a></p><p class="muted">Pobierz kod z edytora, podmień plik w htdocs i odśwież jego adres. Nie otwieraj pobranej kopii dwuklikiem.</p>';
+            },
+            onDownload(file){
+                return 'Plik gotowy do pobrania. Zapisz go jako '+flow.windowsPath(launch.files[file.name])+'; usuń dopisek (1), jeśli przeglądarka go doda.';
+            }
+        });
+    }
+
     function render(u,stage){
+        save(lastKey,{slug:u.slug,stage});
         const s=sourceFor(u), index=units.indexOf(u), stageIndex=stages.findIndex(([key])=>key===stage), after=stages[stageIndex+1], next=units[index+1];
         view.innerHTML='<section class="lesson-path inf-lesson" aria-label="Wybrana lekcja"><div class="inf-path-top"><div><p class="inf-pill">MODUŁ '+
             (u.index+1)+' · LEKCJA '+(index+1)+'</p>'+heading(u.title)+'<p>'+e(s.goal)+'</p></div><div class="inf-progress">'+progressHTML(u)+
@@ -281,9 +319,9 @@ globalThis.PhpInfView = ({view, navigation, book, lessons, bookState, bookStore,
                 if(passed)mark(u,'quiz',true);
             });
         }else{
-            body.innerHTML=workspace(u,s,stage);
-            const lab=stage==='laboratorium';
-            mountEditor(s.snippets,lab?(s.slug||u.slug):u.slug,lab?bookState:missionState,persist);
+            const launch=flow.plan(u.slug,s);
+            body.innerHTML=workspace(u,s,stage,launch);
+            mountWorkspace(u,s,stage,launch);
         }
         document.getElementById('inf-mark')?.addEventListener('change',ev=>mark(u,stage,ev.currentTarget.checked));
     }
@@ -320,5 +358,5 @@ globalThis.PhpInfView = ({view, navigation, book, lessons, bookState, bookStore,
     const progressList=()=>modules.map(([icon,title,list])=>'<h3>'+e(icon+' '+title)+'</h3><ul class="progress-list">'+list.map(([slug])=>{
         const u=find(slug);return '<li><a href="'+to(slug)+'">'+e(u.title)+'</a><span>'+done(u)+' / 4 etapów</span></li>';
     }).join('')+'</ul>').join('');
-    return {find,to,fromBook,stages,update,select,render,showGlossary,showExam,progressList,merge,persist,exportData};
+    return {find,to,fromBook,stages,update,select,render,resume,showGlossary,showExam,progressList,merge,persist,exportData};
 };

@@ -1,8 +1,7 @@
 (() => {
     'use strict';
 
-    const groups = globalThis.PhpCourse;
-    const lessons = groups.flatMap(group => group.lessons);
+    const lessons = globalThis.PhpCourse.flatMap(group => group.lessons);
     const practice = globalThis.PhpPractice;
     const book = globalThis.PhpBook;
     const bookRoute = chapter => '#podrecznik/' + chapter.slug;
@@ -33,14 +32,12 @@
     const mobile = matchMedia('(max-width: 690px)');
     let records = {};
     let canSave = true;
-    let previousLesson;
     const escape = value => String(value).replace(/[&<>"']/g, symbol => ({
         '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
     })[symbol]);
     const to = (id, stage = 'teoria') => '#lekcja-' + id + '/' + stage;
     const record = id => records[id] ??= {levels:[], drafts:{}};
     const missionCount = data => data.levels.filter(Boolean).length;
-    const isComplete = (id, data) => Boolean(data.theory && data.lab && (id !== 16 || missionCount(data) === 3));
 
     function decode(value) {
         if (!value || value.format !== format || !value.lessons ||
@@ -91,20 +88,8 @@
         } catch {
             canSave = false;
         }
-        updateCount();
-        return canSave;
-    }
-
-    function updateCount() {
         infUI.update();
-        for (const link of navigation.querySelectorAll('[data-lesson]')) {
-            const id = Number(link.dataset.lesson);
-            link.querySelector('.number-status').textContent = records[id] && isComplete(id, records[id]) ? '✓' : String(id).padStart(2, '0');
-        }
-        for (const [index, group] of groups.entries()) {
-            const total = group.lessons.filter(({id}) => records[id] && isComplete(id, records[id])).length;
-            document.getElementById('group-count-' + index).textContent = total + '/' + group.lessons.length;
-        }
+        return canSave;
     }
 
     function download(name, content, type = 'text/plain;charset=utf-8') {
@@ -117,26 +102,6 @@
         link.remove();
         setTimeout(() => URL.revokeObjectURL(object), 2000);
     }
-
-    document.getElementById('groups').innerHTML = groups.map((group, index) =>
-        '<details class="course-group"><summary>' + escape(group.name) + ' <small id="group-count-' + index + '"></small></summary>' +
-        group.lessons.map(lesson => '<a class="lesson-link" data-lesson="' + lesson.id +
-            '" href="' + to(lesson.id) + '"><span class="lesson-num number-status"></span> ' +
-            escape(lesson.title) + (lesson.extra ? ' <span class="optional-badge">Dodatkowe</span>' : '') + '</a>' ).join('') + '</details>'
-    ).join('');
-
-    const bookRanges = [
-        ['Podstawy PHP',0,5],
-        ['MySQL i formularze',5,8],
-        ['Wyświetlanie i modyfikacja danych',8,14],
-        ['Ciasteczka i sesje',14,16]
-    ];
-    document.getElementById('book-nav').innerHTML = bookRanges.map(([title,start,end]) =>
-        '<details class="course-group"><summary>' + escape(title) + '</summary>' +
-        book.chapters.slice(start,end).map(chapter =>
-            '<a class="lesson-link" data-chapter="' + chapter.slug + '" href="' + bookRoute(chapter) + '">' +
-            '<span class="lesson-num">' + escape(chapter.number) + '</span>' + escape(chapter.title) + '</a>').join('') +
-        '</details>').join('');
 
     const infUI = globalThis.PhpInfView({view,navigation,book,lessons,bookState,bookStore,mountEditor,escape});
 
@@ -169,25 +134,9 @@
     function render(focus = false) {
         const current = route();
         infUI.select(current.unit,current.page,current.lesson?.id);
-        const visibleChapter = current.lesson ? bookFor(current.lesson.id)?.slug : current.page === 'podrecznik' ? current.exampleId : null;
-        for (const link of navigation.querySelectorAll('#groups a, #book-nav a')) {
-            const active = link.dataset.chapter ? link.dataset.chapter === visibleChapter : link.dataset.lesson ?
-                Number(link.dataset.lesson) === current.lesson?.id : link.hash === '#' + current.page;
-            if (active) {
-                link.setAttribute('aria-current', 'page');
-                if (link.dataset.chapter || current.lesson?.id !== previousLesson) {
-                    const group = link.closest('.course-group');
-                    if (group) group.open = true;
-                    const legacy = link.closest('.legacy-nav');
-                    if (legacy) legacy.open = true;
-                }
-            } else {
-                link.removeAttribute('aria-current');
-            }
-        }
-        previousLesson = current.lesson?.id;
         if (current.page === 'start') {
             view.replaceChildren(document.getElementById('course-start').content.cloneNode(true));
+            infUI.resume();
         } else if (current.page==='kurs') infUI.render(current.unit,current.stage);
         else if (current.page==='slownik') infUI.showGlossary();
         else if (current.page==='egzamin') infUI.showExam();
@@ -200,7 +149,7 @@
         document.title = (current.unit ? 'PHP · ' + current.unit.title : current.lesson ? 'PHP · ' + current.lesson.title : pageTitles[current.page]) +
             ' | CODE RESCUE Academy';
         decorateCode(view);
-        updateCount();
+        infUI.update();
         const focusQuotes = current.unit?.slug === 'pierwszy-skrypt' && current.stage === 'teoria' && current.fragment === 'cudzyslowy';
         if (focusQuotes) {
             const topic = document.getElementById('cudzyslowy');
@@ -217,20 +166,9 @@
         escape(label) + ' ↗</a>';
     const bookDownload = '<a class="action" href="' + bookPack + '" download>Pobierz pliki i bazy ZIP</a>';
 
-    function bookIndex() {
-        return bookRanges.map(([title,start,end]) => '<div class="book-index-group"><h3>' + escape(title) + '</h3><ul>' +
-            book.chapters.slice(start,end).map(chapter => '<li><a href="' + bookRoute(chapter) + '">' +
-                escape(chapter.number + '. ' + chapter.title) + '</a></li>').join('') + '</ul></div>').join('');
-    }
-
+    // Retained for direct links to three older exercises and their saved drafts.
     function showBook(slug) {
         const chapter = book.chapters.find(entry => entry.slug === slug);
-        if (!chapter) {
-            view.innerHTML = '<section class="panel" aria-labelledby="view-heading">' + heading('Ćwiczenia do GitBooka') +
-                '<p>Wybierz ten sam temat, który masz otwarty w podręczniku. Niektóre tematy mają w GitBooku ten sam numer, dlatego sprawdź też tytuł.</p>' +
-                '<div class="actions">' + bookDownload + '</div><div class="book-index">' + bookIndex() + '</div></section>';
-            return;
-        }
         const position = book.chapters.indexOf(chapter);
         const previous = book.chapters[position - 1];
         const next = book.chapters[position + 1];
@@ -396,7 +334,7 @@
         }
     }
 
-    function mountEditor(files, area, data, saveDraft = save) {
+    function mountEditor(files, area, data, saveDraft = save, help = {}) {
         const mount = document.getElementById('editor-mount');
         mount.innerHTML = '<section class="editor-wrap" aria-labelledby="editor-title">' +
             '<header class="editor-head"><div><p class="eyebrow">Pracownia PHP</p>' +
@@ -414,7 +352,10 @@
             '<div class="editor-footer"><div class="actions"><button type="button" class="primary" id="save-file">Pobierz plik</button>' +
             '<button type="button" id="copy-code">Kopiuj kod</button></div>' +
             '<p class="save-status" id="editor-status" role="status"></p></div>' +
-            '<p class="muted editor-hint" id="editor-hint">Kod jest kolorowany w trakcie pisania. Kurs go nie uruchamia. ' + xamppNote + '</p></section>';
+            '<p class="muted editor-hint" id="editor-hint">Kod jest kolorowany w trakcie pisania. Kurs go nie uruchamia.' +
+            (help.onFileChange ? '' : ' ' + xamppNote) + '</p>' +
+            (help.onFileChange ? '<details class="editor-original"><summary>Porównaj z kodem startowym</summary>' +
+                '<pre><code id="original-editor-code"></code></pre></details>' : '') + '</section>';
         const picker = document.getElementById('editor-file');
         const editor = document.getElementById('code');
         const frame = document.getElementById('editor-frame');
@@ -462,6 +403,12 @@
             downloadButton.textContent = 'Pobierz ' + current().name;
             status.textContent = canSave ? '' : inMemoryMessage;
             paint();
+            if (help.onFileChange) {
+                help.onFileChange(current());
+                const original = document.getElementById('original-editor-code');
+                original.parentElement.parentElement.open = false;
+                globalThis.PhpCodeView.render(original, current().content, language());
+            }
         };
         picker?.addEventListener('change', sync);
         editor.addEventListener('scroll',scroll,{passive:true});
@@ -477,7 +424,10 @@
             resize.textContent = expanded ? 'Zmniejsz edytor' : 'Powiększ edytor';
             scroll();
         });
-        downloadButton.addEventListener('click', () => download(current().name, editor.value));
+        downloadButton.addEventListener('click', () => {
+            download(current().name, editor.value);
+            if (help.onDownload) status.textContent = help.onDownload(current());
+        });
         document.getElementById('copy-code').addEventListener('click', async () => {
             try {
                 await navigator.clipboard.writeText(editor.value);

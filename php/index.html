@@ -19,6 +19,7 @@
     <script defer src="inf03-examples.js"></script>
     <script defer src="inf03-extra-quiz.js"></script>
     <script defer src="inf03-explain.js"></script>
+    <script defer src="inf03-lab-flow.js"></script>
     <script defer src="inf03-view.js"></script>
     <script defer src="course.js"></script>
 </head>
@@ -38,7 +39,6 @@
                 <nav aria-label="Plan kursu PHP" id="course-navigation">
                     <div class="inf-side-heading"><span class="inf-pill">NAWIGACJA</span><h2>Mapa kursu</h2><p>Wybierz moduł, potem lekcję.</p></div>
                     <div id="inf-nav"></div>
-                    <div id="book-nav" hidden></div><div id="groups" hidden></div>
                     <p class="inf-side-note">Szkice i postępy zostają w tej przeglądarce.</p>
                 </nav>
             </details>
@@ -62,11 +62,17 @@
                 <li><strong>2 · Uruchom i zmień</strong><span>Otwórz laboratorium. Uruchom kod w XAMPP i sprawdź jedną zmianę.</span></li>
                 <li><strong>3 · Zrób samodzielnie</strong><span>Odpowiedz na pytanie o kod, a potem wykonaj krótką misję.</span></li>
             </ol>
-            <div class="actions"><a class="action primary" href="#kurs/pierwszy-skrypt/teoria">Zacznij pierwszą lekcję</a><a class="action" href="#slownik">Słownik egzaminacyjny</a></div>
+            <div class="actions"><a class="action primary" href="#kurs/pierwszy-skrypt/teoria">Zacznij pierwszą lekcję</a><a class="action" id="inf-resume" hidden></a><a class="action" href="#slownik">Słownik egzaminacyjny</a></div>
         </section>
         <section class="panel inf-start-note" aria-labelledby="php-material">
             <h2 id="php-material">Zanim uruchomisz PHP</h2>
-            <p>Na stronie edytujesz i pobierasz kod. PHP wykonuje <strong>Apache w XAMPP</strong>, nie przeglądarka. Skopiuj folder <code>gitbook-php</code> z paczki do <code>htdocs</code> i otwórz plik przez <code>localhost</code>. MySQL jest potrzebny dopiero w module 3.</p>
+            <p>Teorię i quiz możesz przejrzeć na telefonie. Kod uruchomisz na komputerze z XAMPP. Kurs nie wykonuje PHP w przeglądarce.</p>
+            <ol class="inf-setup-list">
+                <li>Pobierz ZIP i rozpakuj cały folder <code>gitbook-php</code> do <code>C:\xampp\htdocs</code>.</li>
+                <li>W panelu XAMPP naciśnij <strong>Start</strong> przy <strong>Apache</strong>.</li>
+                <li>Otwórz <a href="http://localhost/gitbook-php/01-start.php" target="_blank" rel="noopener noreferrer"><code>http://localhost/gitbook-php/01-start.php</code></a>. Jeśli widzisz powitanie, stanowisko jest gotowe.</li>
+            </ol>
+            <p class="muted">MySQL włącz dopiero przy ćwiczeniach z bazą. Jeśli pracownia korzysta z innego folderu lub portu Apache, użyj ustawień z pracowni.</p>
             <div class="actions"><a class="action" href="Cwiczenia_PHP_GitBook_INF03.zip" download>Pobierz pliki do lekcji (ZIP)</a><a href="https://zstk.gitbook.io/technik-informatyk-inf.03/" target="_blank" rel="noopener noreferrer">Podręcznik GitBook ZSTK ↗</a></div>
         </section>
     </template>

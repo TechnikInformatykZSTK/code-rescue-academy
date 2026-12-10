@@ -101,3 +101,21 @@
 .inf-quote-list li > p:last-child { margin-bottom:0; }
 .inf-reveal { margin-top:8px; }
 .inf-primary-jump { margin-top:14px; font-weight:700; }
+
+.inf-setup-list { padding-left:22px; }
+.inf-setup-list li + li { margin-top:5px; }
+.inf-workspace-steps { grid-template-areas:"trial result" "editor result"; }
+.inf-workspace-steps .inf-instruction { grid-area:trial; }
+.inf-workspace-steps .inf-result { grid-area:result; }
+.inf-editor-area { grid-area:editor; }
+.inf-editor-area .editor-wrap { margin-top:9px; }
+.inf-prep summary,.editor-original summary { cursor:pointer; font-weight:650; }
+.inf-prep ol { padding-left:22px; }
+.inf-prep a,.inf-launched-file a,.inf-launched-file code { overflow-wrap:anywhere; }
+.inf-launched-file { border:1px solid var(--line); border-radius:8px; padding:8px 11px; background:#0f2235; }
+.inf-launched-file p { margin:3px 0; }
+.inf-troubleshoot dt { color:var(--gold); margin-top:9px; font-weight:700; }
+.inf-troubleshoot dd { margin:4px 0 0; }
+.editor-original { border-top:1px solid var(--line); padding-top:9px; }
+.editor-original pre { overflow:auto; background:#0c1a2a; padding:10px; }
+@media(max-width:1050px){ .inf-workspace-steps { grid-template-areas:"trial" "result" "editor"; } }

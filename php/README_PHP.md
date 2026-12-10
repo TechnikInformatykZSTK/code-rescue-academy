@@ -17,6 +17,8 @@ W pierwszej lekcji znajdziesz porównanie apostrofów, cudzysłowów, kropki i k
 Pobierz pliki i rozpakuj folder `gitbook-php` do `htdocs` XAMPP. Uruchom Apache. Od modułu 3 uruchom także MySQL i zaimportuj wskazany plik SQL w phpMyAdmin. Kurs koloruje i pobiera kod, ale go nie wykonuje; wynik programu sprawdza się przez `localhost`.
 Skrypty z bazą mają własne połączenie MySQLi. Tylko wydzielona lekcja `require` pokazuje oba zapisy w osobnych plikach.
 
+W laboratorium ścieżka zapisu i adres localhost zmieniają się razem z plikiem w edytorze. Pliki zależne, np. `odbior.php`, wskazują adres strony startowej. „Porównaj z kodem startowym” nie zastępuje szkicu. Strona główna pozwala wrócić do ostatniej lekcji.
+
 ## Publikacja
 
 Moduł działa w istniejącej ścieżce `php/`. Przed publikacją przetestuj ekran startowy, wszystkie cztery zakładki, słownik, egzamin, import i eksport. Nie nadpisuj kodu ścieżki JavaScript w głównym `index.html`.
