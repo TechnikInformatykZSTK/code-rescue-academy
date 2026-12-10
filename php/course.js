@@ -3,7 +3,6 @@
 
     const groups = globalThis.PhpCourse;
     const lessons = groups.flatMap(group => group.lessons);
-    const coreLessons = lessons.filter(({id}) => id <= 16);
     const practice = globalThis.PhpPractice;
     const book = globalThis.PhpBook;
     const bookRoute = chapter => '#podrecznik/' + chapter.slug;
@@ -12,7 +11,7 @@
     const bookStore = 'code_rescue_php_gitbook_drafts_v1';
     const bookState = {drafts:Object.create(null)};
     const pageTitles = {
-        podrecznik: 'PHP według GitBooka',
+        podrecznik: 'Ćwiczenie z GitBooka', kurs:'Lekcja PHP', slownik:'Słownik INF.03', egzamin:'Egzamin próbny INF.03',
         start: 'Start PHP',
         przyklady: 'Przykłady INF.03',
         warianty: 'Warianty egzaminacyjne PHP',
@@ -97,8 +96,7 @@
     }
 
     function updateCount() {
-        const completed = coreLessons.filter(({id}) => records[id] && isComplete(id, records[id])).length;
-        document.getElementById('completed-count').textContent = completed + ' / ' + coreLessons.length;
+        infUI.update();
         for (const link of navigation.querySelectorAll('[data-lesson]')) {
             const id = Number(link.dataset.lesson);
             link.querySelector('.number-status').textContent = records[id] && isComplete(id, records[id]) ? '✓' : String(id).padStart(2, '0');
@@ -140,9 +138,19 @@
             '<span class="lesson-num">' + escape(chapter.number) + '</span>' + escape(chapter.title) + '</a>').join('') +
         '</details>').join('');
 
+    const infUI = globalThis.PhpInfView({view,navigation,book,lessons,bookState,bookStore,mountEditor,escape});
+
     function route() {
         const hash = location.hash.slice(1);
-        const [page, exampleId] = hash.split('/');
+        const [page, exampleId, section] = hash.split('/');
+        if (page==='kurs') {
+            const unit=infUI.find(exampleId);
+            return unit ? {page,unit,stage:infUI.stages.some(([key])=>key===section)?section:'teoria'} : {page:'start'};
+        }
+        if (page==='podrecznik' && !['lista','wyswietlanie','echo'].includes(exampleId)) {
+            const unit=infUI.find(infUI.fromBook(exampleId));
+            return unit ? {page:'kurs',unit,stage:'laboratorium'} : {page:'start'};
+        }
         if (Object.hasOwn(pageTitles, page)) return {page, exampleId};
         const match = hash.match(/^lekcja-(\d{1,2})(?:\/(teoria|laboratorium|quiz|misje)(?:\/([1-3]))?)?$/);
         const lesson = lessons[Number(match?.[1]) - 1];
@@ -155,13 +163,14 @@
     function setFocus(scroll) {
         const heading = view.querySelector('#view-heading');
         heading.focus({preventScroll:true});
-        if (scroll) heading.scrollIntoView({block:'start'});
+        if (scroll) document.getElementById('lesson-content').scrollIntoView({block:'start'});
     }
 
     function render(focus = false) {
         const current = route();
+        infUI.select(current.unit,current.page,current.lesson?.id);
         const visibleChapter = current.lesson ? bookFor(current.lesson.id)?.slug : current.page === 'podrecznik' ? current.exampleId : null;
-        for (const link of navigation.querySelectorAll('a')) {
+        for (const link of navigation.querySelectorAll('#groups a, #book-nav a')) {
             const active = link.dataset.chapter ? link.dataset.chapter === visibleChapter : link.dataset.lesson ?
                 Number(link.dataset.lesson) === current.lesson?.id : link.hash === '#' + current.page;
             if (active) {
@@ -179,14 +188,16 @@
         previousLesson = current.lesson?.id;
         if (current.page === 'start') {
             view.replaceChildren(document.getElementById('course-start').content.cloneNode(true));
-            document.getElementById('book-overview').innerHTML = bookIndex();
-        } else if (current.page === 'podrecznik') showBook(current.exampleId);
+        } else if (current.page==='kurs') infUI.render(current.unit,current.stage);
+        else if (current.page==='slownik') infUI.showGlossary();
+        else if (current.page==='egzamin') infUI.showExam();
+        else if (current.page === 'podrecznik') showBook(current.exampleId);
         else if (current.page === 'przyklady') showPractice(current.exampleId);
         else if (current.page === 'warianty') showExamVariants(current.exampleId);
         else if (current.page === 'postepy') showProgress();
         else if (current.page === 'materialy') showMaterials();
         else showLesson(current);
-        document.title = (current.lesson ? 'PHP · ' + current.lesson.title : pageTitles[current.page]) +
+        document.title = (current.unit ? 'PHP · ' + current.unit.title : current.lesson ? 'PHP · ' + current.lesson.title : pageTitles[current.page]) +
             ' | CODE RESCUE Academy';
         decorateCode(view);
         updateCount();
@@ -280,7 +291,7 @@
         const index = stages.findIndex(step => step[0] === stage);
         const next = index < 3 ? '<a class="action" href="' + to(id, stages[index + 1][0]) + '">' + (stage === 'laboratorium' ? 'Quiz (dla chętnych)' : 'Dalej · ' + stages[index + 1][1]) + '</a>' : '';
         const chapter = bookFor(id);
-        const previousLesson = chapter ? '<a class="action" href="' + bookRoute(chapter) + '">← Rozdział: ' + escape(chapter.title) + '</a>' : id > 1 ? '<a class="action" href="' + to(id - 1) + '">← Poprzednia lekcja</a>' :
+        const previousLesson = chapter ? '<a class="action" href="' + infUI.to(infUI.fromBook(chapter.slug)) + '">← Wróć do kursu PHP</a>' : id > 1 ? '<a class="action" href="' + to(id - 1) + '">← Poprzednia lekcja</a>' :
             '<a class="action" href="#start">← Start PHP</a>';
         const followingChapter = chapter && book.chapters[book.chapters.indexOf(chapter) + 1];
         const nextLesson = chapter ? '<a class="action primary" href="' + (followingChapter ? bookRoute(followingChapter) : '#warianty') +
@@ -536,31 +547,26 @@
     }
 
     function showProgress() {
-        const markup = groups.map(group => '<h3>' + escape(group.name) + '</h3><ul class="progress-list">' +
-            group.lessons.map(({id, title}) => {
-                const data = record(id);
-                const status = (isComplete(id, data) ? 'Ukończona · ' :
-                    (data.theory ? '✓ Teoria' : 'Teoria') + ' · ' + (data.lab ? '✓ Ćwiczenie' : 'Ćwiczenie') + ' · ') +
-                    (data.quiz ? '✓ Quiz' : 'Quiz') + ' · Misje ' + missionCount(data) + '/3';
-                return '<li><a href="' + to(id) + '">' + id + '. ' + escape(title) + '</a><span>' + status + '</span></li>';
-            }).join('') + '</ul>').join('');
-        view.innerHTML = '<section class="panel" aria-labelledby="view-heading">' + heading('Moje postępy') +
-            '<p>Aby oznaczyć lekcję jako ukończoną, zaznacz teorię i ćwiczenie. Quiz i misje są dodatkowe. W arkuszu końcowym potwierdź także trzy etapy pracy.</p>' +
-            '<p class="muted">Postępy i szkice PHP zapisują się na tym urządzeniu. Eksport pozwala przenieść je na inny komputer.</p>' +
+        const markup=infUI.progressList();
+        view.innerHTML = '<section class="panel" aria-labelledby="view-heading">' + heading('Mapa kompetencji PHP') +
+            '<p>Postęp obejmuje cztery etapy. Quiz sprawdza odpowiedź, a wynik PHP i misję weryfikujesz samodzielnie w XAMPP.</p>' +
+            '<p class="muted">Postępy nie są przesyłane nauczycielowi. Plik zawiera również szkice z ćwiczeń.</p>' +
             '<div class="actions"><button class="primary" type="button" id="export">Eksportuj postępy PHP</button>' +
             '<button type="button" id="import-button">Importuj postępy PHP</button>' +
             '<input type="file" id="import" accept=".json,application/json" hidden></div><p class="feedback" id="transfer-status" role="status"></p>' +
             markup + '</section>';
         const input = document.getElementById('import');
         document.getElementById('export').addEventListener('click', () =>
-            download('CODE_RESCUE_Postepy_PHP.json', JSON.stringify({format, lessons:records}, null, 2), 'application/json'));
+            download('CODE_RESCUE_Postepy_PHP.json', JSON.stringify({format, lessons:records, curriculum:infUI.exportData()}, null, 2), 'application/json'));
         document.getElementById('import-button').addEventListener('click', () => input.click());
         input.addEventListener('change', async () => {
             const file = input.files[0];
             if (!file) return;
             try {
                 if (file.size > 32_000_000) throw new Error('Plik jest za duży.');
-                const incoming = decode(JSON.parse(await file.text()));
+                const payload=JSON.parse(await file.text());
+                const incoming = decode(payload);
+                infUI.merge(payload.curriculum);
                 for (const [key, data] of Object.entries(incoming)) {
                     const current = record(key);
                     current.theory ||= data.theory;
@@ -569,7 +575,8 @@
                     current.levels = levelNames.map((_, i) => Boolean(current.levels[i] || data.levels[i]));
                     current.drafts = {...data.drafts, ...current.drafts};
                 }
-                const saved = save();
+                const oldSaved = save();
+                const saved = infUI.persist() && oldSaved;
                 if (route().page !== 'postepy') return;
                 showProgress();
                 document.getElementById('import-button').focus();

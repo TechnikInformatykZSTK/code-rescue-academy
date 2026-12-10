@@ -1,0 +1,234 @@
+'use strict';
+globalThis.PhpInfView = ({view, navigation, book, lessons, bookState, bookStore, mountEditor, escape:e}) => {
+    const {modules,glossary}=globalThis.PhpInf03;
+    const units=modules.flatMap(([icon,module,list],index)=>list.map(row=>{
+        const [slug,title,source,terms,exam,question,choices,answer,feedback,mission,expected]=row;
+        return {slug,title,source,terms,exam,question,choices,answer,feedback,mission,expected,index};
+    }));
+    const stages=[['teoria','📖','Kurs i teoria','Poznaj zagadnienie'],
+        ['laboratorium','🧪','Laboratorium','Zmień i uruchom kod'],
+        ['quiz','🧠','Sprawdź wiedzę','Przeanalizuj kod'],
+        ['misje','🎮','Misje','Wykonaj polecenie']];
+    const to=(slug,stage='teoria')=>'#kurs/'+slug+'/'+stage;
+    const find=slug=>units.find(u=>u.slug===slug);
+    const heading=title=>'<h2 id="view-heading" tabindex="-1">'+e(title)+'</h2>';
+    const external=(url,label)=>'<a href="'+e(url)+'" target="_blank" rel="noopener noreferrer">'+e(label)+' ↗</a>';
+    const pack='<a class="action" href="Cwiczenia_PHP_GitBook_INF03.zip" download>Pobierz pliki i bazy ZIP</a>';
+    const progressKey='code_rescue_php_inf03_progress_v1';
+    const missionKey='code_rescue_php_inf03_missions_v1';
+    const progress=Object.create(null), missionState={drafts:Object.create(null)};
+    const state=slug=>progress[slug]??={};
+    const done=u=>stages.filter(([stage])=>state(u.slug)[stage]).length;
+    const save=(key,value)=>{try {localStorage.setItem(key,JSON.stringify(value));return true;}catch{return false;}};
+    const load=key=>{try{return JSON.parse(localStorage.getItem(key))||{};}catch{return {};}};
+    const persist=()=>{
+        const results=[save(progressKey,progress),save(missionKey,missionState.drafts),save(bookStore,bookState.drafts)];
+        return results.every(Boolean);
+    };
+    const exportData=()=>({progress,missionDrafts:missionState.drafts,labDrafts:bookState.drafts});
+    const validatorCode=[
+        '<?php',
+        "$id = filter_input(INPUT_GET, 'kategoria', FILTER_VALIDATE_INT);",
+        '',
+        'if ($id === null) {',
+        "    echo 'Nie podano kategorii.';",
+        '} elseif ($id === false) {',
+        "    echo 'Kategoria nie jest liczbą całkowitą.';",
+        '} else {',
+        "    echo 'Podana liczba: ' . $id;",
+        '}',''
+    ].join('\n');
+    const custom={
+        walidacja:{
+            why:'Najpierw odczytaj dane ze zwykłego pola. Potem rozróżnij trzy sytuacje: brak pola, pole ma zły typ lub pole ma poprawną liczbę.',
+            goal:'Sprawdź numer kategorii odczytany z adresu.',
+            task:'Otwórz 08-walidacja.php bez parametru. Następnie dopisz do adresu kolejno ?kategoria=abc, ?kategoria=0 i ?kategoria=2.',
+            result:'Bez parametru pojawi się informacja o braku. abc daje błąd, a 0 oraz 2 są poprawnymi liczbami.',
+            url:book.url+'lekcja-8-formularze-w-php',files:['08-walidacja.php'],snippets:[{name:'08-walidacja.php',content:validatorCode}]
+        },
+        require:{
+            why:'require uruchamia zawartość pliku połączenia. Jeśli ten zapisuje $conn, dalszy kod może go użyć tak, jakby połączenie otwarto w tym samym skrypcie.',
+            goal:'Porównaj samodzielny skrypt z wersją korzystającą z osobnego pliku.',
+            task:'Pobierz trzy pliki i umieść je w jednym folderze w htdocs. Zaimportuj pracownia_php.sql z paczki ucznia i uruchom liczba_bez_require.php oraz liczba_z_require.php.',
+            result:'Obie strony pokazują taką samą liczbę warsztatów.',
+            url:book.url+'lekcja-6-polaczenie-z-mysql',
+            files:['liczba_bez_require.php','liczba_z_require.php','polaczenie_include.php'],
+            snippets:[...lessons.find(x=>x.id===18).examples].sort((a,b)=>Number(b.name.includes('_bez_'))-Number(a.name.includes('_bez_')))
+        }
+    };
+    function sourceFor(u) {
+        if(custom[u.source])return custom[u.source];
+        const c=book.chapters.find(ch=>ch.slug===u.source);
+        const files=u.slug==='lista-tabela'?[...c.files,'09-lista.php']:c.files;
+        return {...c,files,snippets:files.map(path=>({name:path.split('/').pop(),content:globalThis.PhpBookFiles[path]}))};
+    }
+    function merge(data,keep=true){
+        if(!data||typeof data!=='object')return;
+        for(const u of units){
+            for(const [stage] of stages)if(data.progress?.[u.slug]?.[stage]===true)state(u.slug)[stage]=true;
+            const source=sourceFor(u);
+            for(const file of source.snippets){
+                for(const [dest,old,key] of [[bookState.drafts,data.labDrafts,(source.slug||u.slug)+':'+file.name],
+                    [missionState.drafts,data.missionDrafts,u.slug+':'+file.name]]){
+                    if((!keep||!Object.hasOwn(dest,key))&&typeof old?.[key]==='string')dest[key]=old[key].slice(0,250000);
+                }
+            }
+        }
+    }
+    merge({progress:load(progressKey),missionDrafts:load(missionKey),labDrafts:load(bookStore)},false);
+
+    document.getElementById('inf-nav').innerHTML=modules.map(([icon,title,list],i)=>
+        '<details class="inf-module"'+(i===0?' open':'')+'><summary><span>'+icon+' MODUŁ '+(i+1)+'</span><small>'+e(title)+' · '+list.length+
+        (list.length<5?' lekcje':' lekcji')+'</small></summary><div class="inf-coursemap">'+list.map(([slug,label],j)=>
+            '<a data-unit="'+slug+'" href="'+to(slug)+'">'+String(j+1).padStart(2,'0')+' · '+e(label)+'</a>').join('')+'</div></details>').join('');
+    for(const entry of navigation.querySelectorAll('.inf-module'))entry.addEventListener('toggle',()=>{
+        if(entry.open)for(const peer of navigation.querySelectorAll('.inf-module[open]'))if(peer!==entry)peer.open=false;
+    });
+    function update(){
+        document.getElementById('completed-count').textContent=units.filter(u=>done(u)===4).length+' / '+units.length;
+        for(const link of navigation.querySelectorAll('[data-unit]')){
+            if(done(find(link.dataset.unit))===4)link.dataset.done='true';else delete link.dataset.done;
+        }
+    }
+    function select(unit,page,legacy){
+        for(const link of navigation.querySelectorAll('[data-unit]')){
+            if(unit?.slug===link.dataset.unit){link.setAttribute('aria-current','page');link.closest('details').open=true;}
+            else link.removeAttribute('aria-current');
+        }
+        for(const link of document.querySelectorAll('.inf-tool-nav a')){
+            const key=link.hash.slice(1);
+            const active=key==='start'?['start','kurs'].includes(page)||Boolean(legacy&&![15,16].includes(legacy)):
+                key==='egzamin'?['egzamin','warianty','przyklady'].includes(page)||[15,16].includes(legacy):key===page;
+            if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
+        }
+    }
+    const progressHTML=u=>'<b>Postęp: '+done(u)+' / 4</b><progress value="'+done(u)+'" max="4" aria-label="Ukończone etapy"></progress>';
+    function mark(u,stage,value){
+        state(u.slug)[stage]=value;
+        const saved=save(progressKey,progress);
+        view.querySelector('.inf-progress').innerHTML=progressHTML(u);
+        view.querySelector('[data-inf-stage="'+stage+'"]').dataset.complete=String(value);
+        view.querySelector('.inf-save').textContent=saved?'Postęp zapisano w tej przeglądarce.':'Nie udało się zapisać postępu.';
+        update();
+    }
+    const definitions=keys=>'<dl class="inf-definitions">'+keys.map(key=>{
+        const [label,definition]=glossary[key];
+        return '<div><dt>'+e(label)+'</dt><dd>'+e(definition)+'</dd></div>';
+    }).join('')+'</dl>';
+    function extra(u){
+        const links={
+            walidacja:[['#przyklady/tekst-w-html','htmlspecialchars() omówione w osobnym przykładzie']],
+            select:[['#lekcja-17/teoria','Porównanie wszystkich metod MySQLi do odczytu wyników']],
+            formularze:[['#warianty/formularz','POST: osobny plik, checkbox i data'],['#warianty/szukaj','Wyszukiwanie i filtrowanie'],['#warianty/koszyk','Ilość i kwota']],
+            'lista-tabela':[['#przyklady/tabela','Tabela warsztatów'],['#warianty/agregaty','JOIN, grupowanie, średnia i liczba rekordów']],
+            modyfikacja:[['#przyklady/zapis','INSERT z formularza i parametry zapytania'],['#warianty/korekta','Edytuj i usuń jeden rekord']],
+            szczegoly:[['#warianty/katalog','Katalog z obrazami i szczegółami']],
+            sesje:[['#warianty/panel','Logowanie, sesja, panel i wylogowanie']]
+        }[u.slug]||[];
+        return links.length?'<details class="full-exercise"><summary>Przykłady dodatkowe i warianty</summary><ul>'+links.map(([href,label])=>
+            '<li><a href="'+href+'">'+e(label)+'</a></li>').join('')+'</ul></details>':'';
+    }
+    const theoryNotes={
+        walidacja:'W podanej linii INPUT_GET oznacza dane z adresu, kategoria to nazwa po znaku ?, a FILTER_VALIDATE_INT sprawdza typ. Poprawna liczba nie gwarantuje jeszcze, że kategoria istnieje w bazie.',
+        select:'Jedną pozycję możesz odczytać bez pętli. Jeśli ma być wiele pozycji, while odczyta kolejne rekordy.',
+        szczegoly:'plik_awatara przechowuje nazwę pliku. basename() zostawia samą nazwę, a rawurlencode() koduje znaki do adresu.',
+        formularze:'Najpierw opanuj wysyłanie i odbieranie danych. Funkcję htmlspecialchars() rozkładamy osobno w lekcji o walidacji.',
+        polaczenie:'Baza w paczce nazywa się sklep_gitbook_inf03, żeby nie nadpisać Twojej bazy sklep. Blok try/catch zamienia błąd połączenia na krótki komunikat.',
+        modyfikacja:'Ćwiczenie używa ustalonego rekordu 900. Do formularza z tekstem użytkownika stosuj parametry zapytania, a nie sklejanie danych z tekstem SQL.'
+    };
+    function shortCode(u,s){
+        const last=(str,needle)=>str.slice(str.indexOf(needle));
+        const first=s.snippets[0];
+        let value=first.content.trim();
+        if(u.slug==='select'||u.slug==='modyfikacja'||u.slug==='lista-tabela')value=last(value,u.slug==='lista-tabela'?'$wynik':u.slug==='modyfikacja'?'$usunProbe':'$sql');
+        if(u.slug==='szczegoly')value=s.snippets[1].content.trim();
+        if(u.slug==='require')value=s.snippets.find(f=>f.name==='liczba_z_require.php').content.trim();
+        const lines=value.split('\n');
+        return '<pre><code class="language-'+(first.name.endsWith('.html')?'html':'php')+'">'+e(lines.slice(0,14).join('\n'))+
+            '</code></pre>'+(lines.length>14?'<p class="muted">Fragment. Pełny kod znajdziesz w laboratorium.</p>':'');
+    }
+    function workspace(u,s,stage){
+        const lab=stage==='laboratorium';
+        const download=u.slug==='require'?'<a class="action" href="Pliki_ucznia_PHP_INF03.zip" download>Pobierz bazę warsztatów (ZIP)</a>':u.slug==='walidacja'?'':pack;
+        const setup=u.slug==='require'?'':' Zapisz pliki w folderze <code>htdocs/gitbook-php</code>'+
+            (u.slug==='szczegoly'?' w podfolderze <code>11-kino</code>':u.slug==='formularze'?' w podfolderze <code>08-formularz</code>':'')+'.';
+        return '<div class="inf-workspace"><div><div class="inf-instruction"><p class="eyebrow">'+
+            (lab?'URUCHOM → ZMIEŃ → SPRAWDŹ':'TERAZ TWOJA KOLEJ')+'</p><h3>'+(lab?'Pierwsza próba':'Polecenie w stylu INF.03')+
+            '</h3><p>'+e(lab?s.task:u.mission)+'</p><p>Plik startowy: <code>'+e(s.files[0])+'</code>.'+setup+
+            (s.sql?' Najpierw zaimportuj <code>'+e(s.sql)+'</code> w phpMyAdmin.':'')+'</p><p>Otwórz przez <code>localhost</code>.</p>'+
+            (lab?'':'<p class="muted">Szkic misji zapisuje się osobno od laboratorium.</p>')+
+            '</div><div id="editor-mount"></div></div><aside class="inf-result"><p class="eyebrow">WYNIK I KONTROLA</p><h3>Co ma się pojawić?</h3><p>'+
+            e(lab?s.result:u.expected)+'</p><details><summary>Jeśli wynik jest inny</summary><p>Sprawdź adres localhost, folder i nazwę pliku. Przy bazie upewnij się, że MySQL działa i że zaimportowano właściwy plik SQL.</p></details>'+
+            (download?'<div class="actions">'+download+'</div>':'')+
+            (s.sql?'<details><summary>Pokaż SQL do importu</summary><pre><code class="language-sql">'+e(globalThis.PhpBookFiles[s.sql])+'</code></pre></details>':'')+
+            '</aside></div>';
+    }
+    function render(u,stage){
+        const s=sourceFor(u), index=units.indexOf(u), stageIndex=stages.findIndex(([key])=>key===stage), after=stages[stageIndex+1], next=units[index+1];
+        view.innerHTML='<section class="lesson-path inf-lesson" aria-label="Wybrana lekcja"><div class="inf-path-top"><div><p class="inf-pill">MODUŁ '+
+            (u.index+1)+' · LEKCJA '+(index+1)+'</p>'+heading(u.title)+'<p>'+e(s.goal)+'</p></div><div class="inf-progress">'+progressHTML(u)+
+            '</div></div><nav class="inf-stage-nav" aria-label="Etapy bieżącej lekcji">'+stages.map(([key,icon,label,sub],i)=>
+            '<a href="'+to(u.slug,key)+'" data-inf-stage="'+key+'" data-complete="'+Boolean(state(u.slug)[key])+'"'+
+            (key===stage?' aria-current="page"':'')+'><span aria-hidden="true">'+icon+'</span><span><b>'+(i+1)+'. '+label+
+            '</b><small>'+sub+'</small></span></a>').join('')+'</nav></section><section class="panel inf-unit-panel" aria-label="Treść lekcji">'+
+            '<p class="inf-pill">ETAP '+(stageIndex+1)+' · '+stages[stageIndex][2].toUpperCase()+'</p><div id="inf-stage-body"></div><div class="inf-controls">'+
+            (stage!=='quiz'?'<label><input id="inf-mark" type="checkbox"'+(state(u.slug)[stage]?' checked':'')+'> '+
+                (stage==='teoria'?'Rozumiem podstawy':stage==='laboratorium'?'Wynik sprawdzony w XAMPP':'Misja wykonana i sprawdzona w XAMPP')+'</label>':'')+
+            '<a class="action primary" href="'+(after?to(u.slug,after[0]):next?to(next.slug):'#egzamin')+'">'+
+            (after?after[2]:next?'Następna lekcja':'Egzamin próbny')+' →</a></div><p class="save-status inf-save" role="status"></p></section>';
+        const body=document.getElementById('inf-stage-body');
+        if(stage==='teoria')body.innerHTML='<div class="inf-theory reading"><h3>Co warto zapamiętać</h3>'+definitions(u.terms)+
+            '<p class="inf-exam-tip"><strong>Jak to rozpoznać w arkuszu?</strong> '+e(u.exam)+'</p><h3>Krótki przykład</h3><p>'+e(s.why)+'</p>'+
+            shortCode(u,s)+(theoryNotes[u.slug]?'<p>'+e(theoryNotes[u.slug])+'</p>':'')+extra(u)+'<p>'+external(s.url,'Przeczytaj więcej w GitBooku ZSTK')+'</p></div>';
+        else if(stage==='quiz'){
+            body.innerHTML='<h3>'+e(u.question)+'</h3><form id="inf-quiz"><fieldset><legend class="sr-only">Wybierz jedną odpowiedź</legend>'+
+                u.choices.map((choice,i)=>'<label class="inf-option"><input name="odpowiedz" type="radio" value="'+i+'" required> '+e(choice)+'</label>').join('')+
+                '</fieldset><button type="submit">Sprawdź odpowiedź</button><p class="inf-feedback" role="status"></p></form>';
+            body.querySelector('form').addEventListener('submit',event=>{
+                event.preventDefault();
+                const ok=Number(new FormData(event.currentTarget).get('odpowiedz'))===u.answer;
+                body.querySelector('.inf-feedback').textContent=(ok?'Dobrze. ':'Jeszcze nie. ')+u.feedback;
+                if(ok)mark(u,'quiz',true);
+            });
+        }else{
+            body.innerHTML=workspace(u,s,stage);
+            const lab=stage==='laboratorium';
+            mountEditor(s.snippets,lab?(s.slug||u.slug):u.slug,lab?bookState:missionState,persist);
+        }
+        document.getElementById('inf-mark')?.addEventListener('change',ev=>mark(u,stage,ev.currentTarget.checked));
+    }
+    function showGlossary(){
+        const keys=Object.keys(glossary).sort((a,b)=>glossary[a][0].localeCompare(glossary[b][0],'pl'));
+        view.innerHTML='<section class="panel" aria-labelledby="view-heading">'+heading('Słownik PHP · INF.03')+
+            '<p>Znajdź termin z polecenia lub z kodu. Każde hasło odsyła do lekcji, w której go użyjesz.</p>'+
+            '<label for="inf-search">Szukaj hasła</label><input id="inf-search" type="search" placeholder="np. rekord, GET, fetch_assoc">'+
+            '<p id="inf-search-status" class="muted" role="status"></p><div id="inf-terms" class="inf-terms"></div></section>';
+        const fold=input=>input.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu,'').replaceAll('ł','l');
+        const search=document.getElementById('inf-search');
+        const refresh=()=>{
+            const query=fold(search.value.trim());
+            const found=keys.filter(key=>fold(glossary[key].join(' ')).includes(query));
+            document.getElementById('inf-search-status').textContent=found.length?'Hasła: '+found.length:'Nie znaleziono hasła.';
+            document.getElementById('inf-terms').innerHTML=found.map(key=>{
+                const [label,definition]=glossary[key], u=units.find(v=>v.terms.includes(key));
+                return '<article><h3>'+e(label)+'</h3><p>'+e(definition)+'</p>'+
+                    (u?'<a href="'+to(u.slug)+'">Lekcja: '+e(u.title)+' →</a>':'')+'</article>';
+            }).join('');
+        };
+        search.addEventListener('input',refresh);refresh();
+    }
+    function showExam(){
+        view.innerHTML='<section class="panel" aria-labelledby="view-heading">'+heading('Egzamin próbny INF.03')+
+            '<p>Otwórz pełne polecenie po przećwiczeniu pojedynczych skryptów. Pracuj w XAMPP i porównaj efekt z wymaganiami arkusza. To autorski trening części PHP, nie oficjalny arkusz CKE.</p>'+
+            '<div class="practice-grid"><a class="practice-card" href="#lekcja-16/laboratorium"><strong>Arkusz: Szkolna wypożyczalnia</strong><span>Połącz HTML, formularz, PHP i MySQL.</span></a>'+
+            '<a class="practice-card" href="#warianty"><strong>Warianty egzaminacyjne</strong><span>10 wzorców m.in. dla filtrów, dat, raportów, plików TXT i logowania.</span></a>'+
+            '<a class="practice-card" href="#lekcja-15/laboratorium"><strong>Napraw kod</strong><span>Znajdź i popraw typowe błędy z egzaminu.</span></a></div>'+
+            '<p>'+external('https://bip.cke.gov.pl/attachments/download/8553','Informator CKE INF.03')+'</p></section>';
+    }
+    const fromBook=slug=>({start:'pierwszy-skrypt',wyswietlanie:'lista-tabela',lista:'lista-tabela',tabela:'lista-tabela',
+        echo:'funkcje-tablice',aktorzy:'szczegoly'})[slug]||slug;
+    const progressList=()=>modules.map(([icon,title,list])=>'<h3>'+e(icon+' '+title)+'</h3><ul class="progress-list">'+list.map(([slug])=>{
+        const u=find(slug);return '<li><a href="'+to(slug)+'">'+e(u.title)+'</a><span>'+done(u)+' / 4 etapów</span></li>';
+    }).join('')+'</ul>').join('');
+    return {find,to,fromBook,stages,update,select,render,showGlossary,showExam,progressList,merge,persist,exportData};
+};

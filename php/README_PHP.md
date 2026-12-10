@@ -1,12 +1,20 @@
 # CODE RESCUE Academy · PHP i MySQL · INF.03
 
-## Dla nauczyciela
-- Otwórz `php/index.html`, aby uruchomić moduł niezależnie od ChatGPT. Strona startowa prowadzi po rozdziałach GitBooka ZSTK w jego kolejności. Start ścieżki: `#podrecznik/start`. Kod i bazy pobierzesz w paczce `Cwiczenia_PHP_GitBook_INF03.zip`.
-- Lekcje mają cel, krótki przykład z numerami wierszy i ćwiczenie z wynikiem do samodzielnego sprawdzenia. Edytor koloruje kod w czasie pisania. Dotychczasowe adresy i szkice pozostają w Banku ćwiczeń CODE RESCUE. Nowa ścieżka zapisuje szkice lokalnie oddzielnie od ćwiczeń z banku.
-- Każda lekcja prowadzi do właściwego rozdziału [GitBooka](https://zstk.gitbook.io/technik-informatyk-inf.03/). Przykłady dodatkowe pokazują sesję i ciasteczko na dwóch podobnych licznikach. Materiał nie wymaga PDO ani programowania obiektowego.
-- Skrypty bazodanowe w podstawowych przykładach mają własne połączenie proceduralne. W lekcji 17 porównasz funkcje odczytu wyniku SELECT, a w lekcji 18 przećwiczysz osobno wydzielenie połączenia za pomocą `require`.
-- HTML kursu nie wykonuje PHP. Pliki z ćwiczeniami uruchamia się przez Apache w XAMPP. Do przykładów z MySQL zaimportuj bazę warsztatów, a do arkusza końcowego oddzielną bazę wypożyczalni.
-- Przed wdrożeniem warto wyeksportować postępy. Na tym samym adresie i w tej samej przeglądarce zapis PHP korzysta ze starego formatu. Adres pliku lokalnego nie jest tym samym magazynem co GitHub Pages.
+## Główna ścieżka egzaminacyjna
 
-## Podmiana w repozytorium
-Rozpakuj paczkę. Do repozytorium wgraj tylko folder `php/` z nadpisaniem plików z tego folderu. Nie zmieniaj głównego `index.html` ani `tracks.css`. Po publikacji sprawdź `php/index.html#start`, lekcje 12, 17 i 18, edytor ćwiczeń oraz pobieranie ZIP. Zmiany w paczce nie są automatycznie publikowane.
+Otwórz `php/index.html`. Mapa po lewej ma cztery moduły i 15 lekcji.
+Tak jak w ścieżce JavaScript: **Kurs i teoria → Laboratorium → Sprawdź wiedzę → Misje**.
+W teorii zobaczysz najważniejsze pojęcia, krótki przykład i wskazówkę, jak odczytać polecenie z arkusza. GitBook ZSTK służy do pogłębiania tematu.
+
+- **Słownik INF.03**: wyszukiwanie pojęć i odnośniki do właściwych lekcji.
+- **Egzamin próbny**: pełny arkusz treningowy, 10 dodatkowych wzorców i naprawianie błędów.
+- **Mapa kompetencji**: lokalne postępy, osobne szkice laboratorium i misji, eksport i import. Dotychczasowe adresy i szkice starszych ćwiczeń zachowano, bez drugiego spisu lekcji w menu.
+
+## Uruchamianie kodu
+
+Pobierz pliki i rozpakuj folder `gitbook-php` do `htdocs` XAMPP. Uruchom Apache. Od modułu 3 uruchom także MySQL i zaimportuj wskazany plik SQL w phpMyAdmin. Kurs koloruje i pobiera kod, ale go nie wykonuje; wynik programu sprawdza się przez `localhost`.
+Skrypty z bazą mają własne połączenie MySQLi. Tylko wydzielona lekcja `require` pokazuje oba zapisy w osobnych plikach.
+
+## Publikacja
+
+Moduł działa w istniejącej ścieżce `php/`. Przed publikacją przetestuj ekran startowy, wszystkie cztery zakładki, słownik, egzamin, import i eksport. Nie nadpisuj kodu ścieżki JavaScript w głównym `index.html`.

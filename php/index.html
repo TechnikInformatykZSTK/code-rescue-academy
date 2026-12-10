@@ -7,6 +7,7 @@
     <title>CODE RESCUE Academy | PHP i MySQL INF.03</title>
     <link rel="stylesheet" href="../tracks.css">
     <link rel="stylesheet" href="course.css">
+    <link rel="stylesheet" href="inf03-layout.css">
     <script defer src="lesson-data.js"></script>
     <script defer src="practice-data.js"></script>
     <script defer src="first-steps.js"></script>
@@ -14,15 +15,17 @@
     <script defer src="code-view.js"></script>
     <script defer src="gitbook-course.js"></script>
     <script defer src="gitbook-files.js"></script>
+    <script defer src="inf03-course.js"></script>
+    <script defer src="inf03-view.js"></script>
     <script defer src="course.js"></script>
 </head>
-<body>
+<body class="inf-shell">
     <a class="skip" href="#lesson-content">Przejdź do treści</a>
     <header class="site-header">
         <div class="brand-wrap">
-            <span class="brand-icon" aria-hidden="true">{ }</span>
-            <div><strong>CODE RESCUE ACADEMY</strong><small>PHP i MySQL · INF.03</small></div>
+            <div><strong>⌘ <b>CODE RESCUE</b> ACADEMY</strong><small>PHP i MySQL · przygotowanie do INF.03</small></div>
         </div>
+        <a class="inf-pill" href="#postepy" aria-label="Mapa kompetencji"><span id="completed-count">0 / 15</span> lekcji</a>
         <nav class="cr-course-switcher" aria-label="Wybór kursu"><a href="../index.html">JavaScript</a><a href="index.html" aria-current="page">PHP</a></nav>
     </header>
     <div class="shell">
@@ -30,88 +33,38 @@
             <details class="mobile-map" id="navigation" open>
                 <summary>Plan kursu PHP</summary>
                 <nav aria-label="Plan kursu PHP" id="course-navigation">
-                    <h2>Kurs PHP · GitBook ZSTK</h2>
-                    <div class="utility-links">
-                        <a href="#start">Start PHP</a>
-                        <a href="#podrecznik">Spis tematów</a>
-                        <a href="#przyklady">Przykłady dodatkowe</a>
-                        <a href="#warianty">Warianty egzaminacyjne PHP</a>
-                        <a href="#postepy">Moje postępy</a>
-                        <a href="#materialy">Materiały</a>
-                    </div>
-                    <div id="book-nav"></div>
-                    <details class="course-group legacy-nav"><summary>Bank ćwiczeń CODE RESCUE</summary><div id="groups"></div></details>
+                    <div class="inf-side-heading"><span class="inf-pill">NAWIGACJA</span><h2>Mapa kursu</h2><p>Wybierz moduł, potem lekcję.</p></div>
+                    <div id="inf-nav"></div>
+                    <div id="book-nav" hidden></div><div id="groups" hidden></div>
+                    <p class="inf-side-note">Szkice i postępy zostają w tej przeglądarce.</p>
                 </nav>
             </details>
         </aside>
         <main id="lesson-content" tabindex="-1">
-            <section class="intro" aria-labelledby="course-title">
-                <div>
-                    <p class="eyebrow">CZĘŚĆ 2 · INF.03</p>
-                    <h1 id="course-title">PHP i MySQL</h1>
-                    <p>PHP proceduralny do ćwiczeń INF.03. Poznaj echo, formularze i pętlę while, a następnie pobierz rekordy z MySQL i wyświetl je w tabeli.</p>
-                </div>
-                <a class="course-stat" href="#postepy" aria-label="Zobacz swoje postępy">
-                    <strong id="completed-count">0 / 16</strong>
-                    <span>postęp w banku ćwiczeń</span>
-                </a>
-            </section>
+            <nav class="inf-tool-nav" aria-label="Narzędzia kursu">
+                <a href="#start">📚 Lekcja</a><a href="#slownik">🔎 Słownik INF.03</a>
+                <a href="#postepy">📊 Mapa kompetencji</a><a href="#egzamin">📝 Egzamin próbny INF.03</a>
+            </nav>
             <div id="view"></div>
             <noscript>Włącz JavaScript w przeglądarce, aby wyświetlić lekcje, quizy i postępy.</noscript>
         </main>
     </div>
     <template id="course-start">
-        <section class="lesson-path start-panel" aria-labelledby="view-heading">
-            <p class="eyebrow">ĆWICZENIA DO PODRĘCZNIKA ZSTK</p>
-            <h2 id="view-heading" tabindex="-1">PHP i MySQL krok po kroku z GitBookiem</h2>
-            <p>Otwórz temat, który przerabiacie w podręczniku. Tu uruchomisz gotowy przykład w XAMPP, zmienisz jedną rzecz i porównasz wynik. Warianty INF.03 czekają po podstawach, nie zamiast nich.</p>
-            <div class="actions">
-                <a class="action primary" href="#podrecznik/start">Zacznij od lekcji 1</a>
-                <a class="action" href="Cwiczenia_PHP_GitBook_INF03.zip" download>Pobierz pliki i bazy ZIP</a>
-                <a href="https://zstk.gitbook.io/technik-informatyk-inf.03/" target="_blank" rel="noopener noreferrer">Otwórz podręcznik GitBook ↗</a>
-            </div>
+        <section class="inf-welcome" aria-labelledby="view-heading">
+            <p class="eyebrow">TWOJA PRACOWNIA PHP · INF.03</p>
+            <h1 id="view-heading" tabindex="-1">Od pierwszego skryptu do arkusza</h1>
+            <p>Nie musisz od razu pisać całej strony. W każdej lekcji poznasz kilka pojęć, zmienisz mały fragment gotowego kodu i sprawdzisz wynik.</p>
+            <ol>
+                <li><strong>1 · Poznaj temat</strong><span>Przeczytaj krótki przykład i zobacz, jak podobne polecenie może wyglądać na egzaminie.</span></li>
+                <li><strong>2 · Uruchom i zmień</strong><span>Otwórz laboratorium. Uruchom kod w XAMPP i sprawdź jedną zmianę.</span></li>
+                <li><strong>3 · Zrób samodzielnie</strong><span>Odpowiedz na pytanie o kod, a potem wykonaj krótką misję.</span></li>
+            </ol>
+            <div class="actions"><a class="action primary" href="#kurs/pierwszy-skrypt/teoria">Zacznij pierwszą lekcję</a><a class="action" href="#slownik">Słownik egzaminacyjny</a></div>
         </section>
-        <section class="panel book-home" aria-labelledby="book-topics">
-            <h2 id="book-topics">Tematy w kolejności z podręcznika</h2>
-            <p>W GitBooku niektóre tematy mają ten sam numer. Zachowaliśmy zarówno ich tytuły, jak i kolejność.</p>
-            <div id="book-overview" class="book-index"></div>
-        </section>
-        <section class="panel reading" aria-labelledby="book-review">
-            <h2 id="book-review">Po podstawach: powtórka INF.03</h2>
-            <p>Wróć do tego miejsca, gdy umiesz już samodzielnie połączyć się z bazą, odczytać formularz i wyświetlić wynik.</p>
-            <div class="actions">
-                <a class="action" href="#warianty">Warianty egzaminacyjne PHP</a>
-                <a class="action" href="#lekcja-16/laboratorium">Arkusz treningowy „Szkolna wypożyczalnia”</a>
-            </div>
-        </section>
-        <section class="panel" aria-labelledby="start-example">
-            <h2 id="start-example">Ten sam efekt, dwa miejsca wykonania</h2>
-            <div class="start-comparison">
-                <div class="reading">
-                    <h3>JavaScript w przeglądarce</h3>
-                    <pre><code class="language-js">&lt;p id="wynik"&gt;&lt;/p&gt;
-&lt;script&gt;
-document.getElementById('wynik').textContent = 'Witaj w pracowni';
-&lt;/script&gt;</code></pre>
-                    <p>Przeglądarka tworzy pusty akapit. JavaScript uzupełnia go po wczytaniu skryptu.</p>
-                </div>
-                <div class="reading">
-                    <h3>PHP na serwerze</h3>
-                    <pre><code class="language-php">&lt;?php
-echo '&lt;p&gt;Witaj w pracowni&lt;/p&gt;';</code></pre>
-                    <p>Apache uruchamia PHP. W odpowiedzi przeglądarka dostaje już akapit z tekstem.</p>
-                </div>
-            </div>
-            <div class="reading">
-                <h3>Przygotuj stanowisko</h3>
-                <ol>
-                    <li>W XAMPP uruchom <strong>Apache</strong>.</li>
-                    <li>Zapisz przykład PHP jako <code>start.php</code> w folderze <code>htdocs/php-inf03</code>.</li>
-                    <li>Wejdź na <code>http://localhost/php-inf03/start.php</code>. Adres <code>localhost</code> kieruje żądanie do lokalnego serwera.</li>
-                    <li>Od rozdziału 6 w GitBooku uruchom też moduł <strong>MySQL</strong>. Bazę zaimportujesz przez <code>http://localhost/phpmyadmin/</code>.</li>
-                </ol>
-                <p>Strona kursu pokazuje treść i pozwala edytować kod. Żeby uruchomić PHP, zapisz plik i otwórz go przez Apache w XAMPP.</p>
-            </div>
+        <section class="panel inf-start-note" aria-labelledby="php-material">
+            <h2 id="php-material">Zanim uruchomisz PHP</h2>
+            <p>Na stronie edytujesz i pobierasz kod. PHP wykonuje <strong>Apache w XAMPP</strong>, nie przeglądarka. Skopiuj folder <code>gitbook-php</code> z paczki do <code>htdocs</code> i otwórz plik przez <code>localhost</code>. MySQL jest potrzebny dopiero w module 3.</p>
+            <div class="actions"><a class="action" href="Cwiczenia_PHP_GitBook_INF03.zip" download>Pobierz pliki do lekcji (ZIP)</a><a href="https://zstk.gitbook.io/technik-informatyk-inf.03/" target="_blank" rel="noopener noreferrer">Podręcznik GitBook ZSTK ↗</a></div>
         </section>
     </template>
 </body>
