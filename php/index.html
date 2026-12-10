@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="course.css">
     <script defer src="lesson-data.js"></script>
     <script defer src="practice-data.js"></script>
+    <script defer src="code-view.js"></script>
     <script defer src="course.js"></script>
 </head>
 <body>
@@ -54,12 +55,19 @@
     </div>
     <template id="course-start">
         <section class="lesson-path start-panel" aria-labelledby="view-heading">
-            <h2 id="view-heading" tabindex="-1">Przejście z JavaScriptu do PHP</h2>
-            <p>Przeglądarka wysyła żądanie. PHP uruchamia się na serwerze i może pobrać rekordy z bazy. Przeglądarka otrzymuje wynik, na przykład gotową tabelę HTML, a JavaScript może ją później zmienić.</p>
+            <p class="eyebrow">ŚCIEŻKA PODSTAWOWA</p>
+            <h2 id="view-heading" tabindex="-1">Od pierwszego skryptu do zadania INF.03</h2>
+            <p>W każdej lekcji: jeden cel, krótki przykład i jedno ćwiczenie. Quizy i dodatkowe misje są dostępne, gdy chcesz poćwiczyć więcej.</p>
+            <div class="quick-path" aria-label="Kolejne etapy">
+                <a href="#lekcja-1/teoria"><span>01</span><strong>Uruchom PHP</strong><small>Apache, echo, zmienne i pętle</small></a>
+                <a href="#lekcja-8/teoria"><span>02</span><strong>Odczytaj formularz</strong><small>GET do filtra, POST do zgłoszenia</small></a>
+                <a href="#lekcja-11/teoria"><span>03</span><strong>Pobierz dane</strong><small>mysqli, SELECT, lista i tabela</small></a>
+                <a href="#lekcja-16/laboratorium"><span>04</span><strong>Rozwiąż arkusz</strong><small>Szkolna wypożyczalnia</small></a>
+            </div>
             <div class="actions">
-                <a class="action primary" href="#lekcja-1/teoria">Rozpocznij lekcję 1</a>
-                <a class="action" href="#lekcja-11/teoria">Przejdź do połączenia z bazą</a>
-                <a class="action" href="#przyklady">Otwórz przykłady INF.03</a>
+                <a class="action primary" href="#lekcja-1/teoria">Rozpocznij od lekcji 1</a>
+                <a class="action" href="#przyklady">Przykłady i zadania dodatkowe</a>
+                <a class="action" href="https://zstk.gitbook.io/technik-informatyk-inf.03/" target="_blank" rel="noopener noreferrer">Podręcznik GitBook</a>
             </div>
         </section>
         <section class="panel" aria-labelledby="start-example">
@@ -67,7 +75,7 @@
             <div class="start-comparison">
                 <div class="reading">
                     <h3>JavaScript w przeglądarce</h3>
-                    <pre><code>&lt;p id="wynik"&gt;&lt;/p&gt;
+                    <pre><code class="language-js">&lt;p id="wynik"&gt;&lt;/p&gt;
 &lt;script&gt;
 document.getElementById('wynik').textContent = 'Witaj w pracowni';
 &lt;/script&gt;</code></pre>
@@ -75,7 +83,7 @@ document.getElementById('wynik').textContent = 'Witaj w pracowni';
                 </div>
                 <div class="reading">
                     <h3>PHP na serwerze</h3>
-                    <pre><code>&lt;?php
+                    <pre><code class="language-php">&lt;?php
 echo '&lt;p&gt;Witaj w pracowni&lt;/p&gt;';</code></pre>
                     <p>Apache uruchamia PHP. W odpowiedzi przeglądarka dostaje już akapit z tekstem.</p>
                 </div>
@@ -88,7 +96,7 @@ echo '&lt;p&gt;Witaj w pracowni&lt;/p&gt;';</code></pre>
                     <li>Wejdź na <code>http://localhost/php-inf03/start.php</code>. Adres <code>localhost</code> kieruje żądanie do lokalnego serwera.</li>
                     <li>Od lekcji 11 uruchom też moduł <strong>MySQL</strong>. Bazę zaimportujesz przez <code>http://localhost/phpmyadmin/</code>.</li>
                 </ol>
-                <p>Teorię, quizy i edytor otworzysz na stronie kursu. Skrypty PHP i zapytania do lokalnej bazy uruchomisz w XAMPP.</p>
+                <p>Strona kursu pokazuje treść i pozwala edytować kod. Żeby uruchomić PHP, zapisz plik i otwórz go przez Apache w XAMPP.</p>
             </div>
         </section>
     </template>
