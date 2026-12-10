@@ -22,7 +22,7 @@
     <script defer src="inf03-lab-flow.js"></script>
     <script defer src="inf03-view.js"></script>
     <script defer src="course.js"></script>
-</head>
+<script defer src="../warmup.js"></script></head>
 <body class="inf-shell">
     <a class="skip" href="#lesson-content">Przejdź do treści</a>
     <header class="site-header">
@@ -55,7 +55,24 @@
     <template id="course-start">
         <section class="inf-welcome" aria-labelledby="view-heading">
             <p class="eyebrow">TWOJA PRACOWNIA PHP · INF.03</p>
-            <h1 id="view-heading" tabindex="-1">Od pierwszego skryptu do arkusza</h1>
+            <h1 id="view-heading" tabindex="-1">PHP proceduralny · podstawy INF.03</h1><p>Zacznij od krótkich zadań poniżej. Każde prowadzi do odpowiedniej lekcji. Sesje, ciasteczka i osobny plik połączenia możesz pominąć.</p><rescue-practice php></rescue-practice><details><summary>Jak wyświetlić dane w tabeli? Cały skrypt w jednym pliku</summary><p>W XAMPP uruchom Apache i MySQL. W phpMyAdmin utwórz bazę sklep i wykonaj poniższy SQL jeden raz w pustej bazie.</p><pre>CREATE TABLE produkty (nazwa VARCHAR(50), cena INT);
+INSERT INTO produkty VALUES ('Zeszyt', 5), ('Blok', 8);</pre><p>Zapisz plik produkty.php w htdocs. Dopasuj login i hasło do stanowiska. Zanim otworzysz localhost/produkty.php, policz, ile razy wykona się pętla.</p><pre>&lt;meta charset="utf-8"&gt;
+&lt;table&gt;
+&lt;tr&gt;&lt;th&gt;Produkt&lt;/th&gt;&lt;th&gt;Cena&lt;/th&gt;&lt;/tr&gt;
+&lt;?php
+$db = mysqli_connect("localhost", "root", "", "sklep");
+mysqli_set_charset($db, "utf8mb4");
+$sql = "SELECT nazwa, cena FROM produkty ORDER BY cena";
+$wynik = mysqli_query($db, $sql);
+while ($w = mysqli_fetch_assoc($wynik)) {
+    echo "&lt;tr&gt;";
+    echo "&lt;td&gt;" . htmlspecialchars($w["nazwa"]) . "&lt;/td&gt;";
+    echo "&lt;td&gt;" . $w["cena"] . "&lt;/td&gt;";
+    echo "&lt;/tr&gt;";
+}
+mysqli_close($db);
+?&gt;
+&lt;/table&gt;</pre><details><summary>Porównaj wynik</summary><table><tr><th>Produkt</th><th>Cena</th></tr><tr><td>Zeszyt</td><td>5</td></tr><tr><td>Blok</td><td>8</td></tr></table><p>Nagłówki powstają raz. Każde pobranie rekordu daje jeden wiersz danych. Dopisz WHERE cena &gt; 5 przed ORDER BY. Który produkt zostanie?</p></details></details>
             <p>Nie musisz od razu pisać całej strony. W każdej lekcji poznasz kilka pojęć, zmienisz mały fragment gotowego kodu i sprawdzisz wynik.</p>
             <ol>
                 <li><strong>1 · Poznaj temat</strong><span>Przeczytaj krótki przykład i zobacz, jak podobne polecenie może wyglądać na egzaminie.</span></li>
