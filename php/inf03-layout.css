@@ -199,3 +199,49 @@
 .inf-tool-nav a:nth-child(n + 5) { font-size:.82rem; padding-inline:10px; }
 .display-related a { color:#174882; }
 .display-related a:hover { color:#112f62; }
+
+/* Only the competency map: the layout mirrors the JavaScript cards. */
+.php-skill-map .php-skill-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));
+  gap:10px;
+}
+.php-skill-map .php-skill-card {
+  min-width:0;
+  padding:12px;
+  border:1px solid #61798a;
+  border-radius:12px;
+}
+.php-skill-map .php-skill-card h3 {
+  font-size:1rem;
+  margin:0;
+}
+.php-skill-map .php-skill-meter {
+  height:9px;
+  border-radius:8px;
+  overflow:hidden;
+  background:#536574;
+  margin:8px 0;
+}
+.php-skill-map .php-skill-meter span {
+  display:block;
+  height:100%;
+  background:#24bda4;
+}
+.php-skill-map .php-skill-card p,.php-skill-map .php-skill-card details,.php-skill-map .php-skill-link {
+  font-size:.84rem;
+  margin:5px 0;
+}
+.php-skill-map .php-skill-card p span,.php-skill-map .php-skill-note,.php-skill-map .php-skill-card li span {
+  color:var(--muted);
+}
+.php-skill-map .php-skill-card summary {
+  cursor:pointer;
+}
+.php-skill-map .php-skill-card ul {
+  margin:6px 0 0;
+  padding-left:1.15rem;
+}
+.php-skill-map .php-skill-actions {
+  gap:10px;
+}

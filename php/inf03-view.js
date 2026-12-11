@@ -360,8 +360,38 @@ globalThis.PhpInfView = ({view, navigation, book, lessons, bookState, bookStore,
     }
     const fromBook=slug=>({start:'pierwszy-skrypt',wyswietlanie:'lista-tabela',lista:'lista-tabela',tabela:'lista-tabela',
         echo:'funkcje-tablice',aktorzy:'szczegoly'})[slug]||slug;
-    const progressList=()=>modules.map(([icon,title,list])=>'<h3>'+e(icon+' '+title)+'</h3><ul class="progress-list">'+list.map(([slug])=>{
-        const u=find(slug);return '<li><a href="'+to(slug)+'">'+e(u.title)+'</a><span>'+done(u)+' / 4 etapów</span></li>';
-    }).join('')+'</ul>').join('');
-    return {find,to,fromBook,stages,update,select,render,resume,showGlossary,showExam,progressList,merge,persist,exportData};
+    const skillGroups=[
+        ['Pierwszy skrypt i zmienne',['pierwszy-skrypt','zmienne']],
+        ['Warunki i pętle',['warunki','petle']],
+        ['Funkcje i tablice',['funkcje-tablice']],
+        ['Formularze i walidacja',['formularze','walidacja']],
+        ['Połączenie z bazą i SELECT',['polaczenie','select']],
+        ['Wyświetlanie danych i szczegóły',['lista-tabela','szczegoly']],
+        ['Modyfikacja danych',['modyfikacja']],
+        ['Dodatki: require, ciasteczka i sesje',['require','ciasteczka','sesje']]
+    ];
+    function skillCard(title,count,total,caption,links,details=''){
+        const percent=Math.round(count/total*100);
+        return '<article class="php-skill-card"><h3>'+e(title)+'</h3>'+
+            '<div class="php-skill-meter" role="progressbar" aria-label="'+e(title)+'" aria-valuenow="'+percent+
+            '" aria-valuemin="0" aria-valuemax="100"><span style="width:'+percent+'%"></span></div>'+
+            '<p>'+e(caption)+': <strong>'+percent+'%</strong> <span>('+count+'/'+total+')</span></p>'+
+            details+links+'</article>';
+    }
+    function progressCards(activity){
+        const groups=skillGroups.map(([title,slugs])=>{
+            const lessons=slugs.map(find);
+            const completed=lessons.reduce((sum,u)=>sum+done(u),0);
+            const links='<details><summary>Pokaż ćwiczenia ('+lessons.length+')</summary><ul>'+lessons.map(u=>{
+                const next=stages.find(([stage])=>!state(u.slug)[stage])?.[0]||'teoria';
+                return '<li><a href="'+to(u.slug,next)+'">'+e(u.title)+'</a> <span>· '+done(u)+'/'+stages.length+'</span></li>';
+            }).join('')+'</ul></details>';
+            return skillCard(title,completed,lessons.length*stages.length,'Postęp etapów',links);
+        });
+        return groups.concat(activity.map(({title,count,total,href,label})=>skillCard(
+            title,count,total,'Sprawdzone w XAMPP','<a class="php-skill-link" href="'+e(href)+'">'+e(label)+' →</a>',
+            '<p class="php-skill-note">Samoocena, bez automatycznych testów.</p>'
+        ))).join('');
+    }
+    return {find,to,fromBook,stages,update,select,render,resume,showGlossary,showExam,progressCards,merge,persist,exportData};
 };

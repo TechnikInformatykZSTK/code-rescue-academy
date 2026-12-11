@@ -526,14 +526,28 @@
     }
 
     function showProgress() {
-        const markup=infUI.progressList();
-        view.innerHTML = '<section class="panel" aria-labelledby="view-heading">' + heading('Mapa kompetencji PHP') +
-            '<p>Postęp obejmuje cztery etapy. Quiz sprawdza odpowiedź, a wynik PHP i misję weryfikujesz samodzielnie w XAMPP.</p>' +
-            '<p class="muted">Postępy nie są przesyłane nauczycielowi. Plik zawiera również szkice z ćwiczeń.</p>' +
-            '<div class="actions"><button class="primary" type="button" id="export">Eksportuj postępy PHP</button>' +
-            '<button type="button" id="import-button">Importuj postępy PHP</button>' +
+        const activity=[
+            {id:15,title:'Napraw kod',label:'Otwórz zadanie'},
+            {id:16,title:'Egzamin próbny',label:'Otwórz arkusz'}
+        ].map(({id,title,label})=>({
+            title,label,href:to(id,'laboratorium'),count:records[id]?.levels.filter(Boolean).length||0,
+            total:lessons.find(lesson=>lesson.id===id).missions.length
+        }));
+        view.innerHTML = '<section class="panel php-skill-map" aria-labelledby="view-heading">' + heading('📊 Mapa kompetencji PHP') +
+            '<p>Zobacz postęp według umiejętności. Rozwiń kartę, aby otworzyć najbliższy niewykonany etap danego ćwiczenia.</p>' +
+            '<div class="php-skill-grid" aria-label="Postępy według umiejętności">' + infUI.progressCards(activity) + '</div>' +
+            '<div class="actions php-skill-actions"><button class="primary" type="button" id="refresh-php-skills">↻ Odśwież mapę</button>' +
+            '<button type="button" id="export">↓ Eksportuj postępy JSON</button>' +
+            '<button type="button" id="import-button">↑ Importuj postępy JSON</button>' +
             '<input type="file" id="import" accept=".json,application/json" hidden></div><p class="feedback" id="transfer-status" role="status"></p>' +
-            markup + '</section>';
+            '<p class="muted">Mapa liczy zaznaczone etapy ćwiczeń i zaliczone quizy, nie samo otwarcie rozdziału GitBooka. Pracę PHP sprawdzasz w XAMPP.</p>' +
+            '<p class="muted">Postępy i szkice pozostają w tej przeglądarce. Plik JSON służy do zrobienia kopii lub przeniesienia pracy na inny komputer.</p>' +
+            '</section>';
+        document.getElementById('refresh-php-skills').addEventListener('click', () => {
+            showProgress();
+            document.getElementById('refresh-php-skills').focus();
+            document.getElementById('transfer-status').textContent = 'Mapa pokazuje aktualny postęp.';
+        });
         const input = document.getElementById('import');
         document.getElementById('export').addEventListener('click', () =>
             download('CODE_RESCUE_Postepy_PHP.json', JSON.stringify({format, lessons:records, curriculum:infUI.exportData()}, null, 2), 'application/json'));
