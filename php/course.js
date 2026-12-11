@@ -112,10 +112,7 @@
             const unit=infUI.find(exampleId);
             return unit ? {page,unit,stage:infUI.stages.some(([key])=>key===section)?section:'teoria', fragment} : {page:'start'};
         }
-        if (page==='podrecznik' && !['lista','wyswietlanie','echo'].includes(exampleId)) {
-            const unit=infUI.find(infUI.fromBook(exampleId));
-            return unit ? {page:'kurs',unit,stage:'laboratorium'} : {page:'start'};
-        }
+        if (page === 'podrecznik' && !book.chapters.some(c => c.slug === exampleId)) return {page:'start'};
         if (Object.hasOwn(pageTitles, page)) return {page, exampleId};
         const match = hash.match(/^lekcja-(\d{1,2})(?:\/(teoria|laboratorium|quiz|misje)(?:\/([1-3]))?)?$/);
         const lesson = lessons[Number(match?.[1]) - 1];
@@ -183,11 +180,16 @@
             ciasteczka: '?? podstawia zero przy pierwszej wizycie, (int) zmienia tekst na liczbę, a ++ dodaje 1. time() + 3600 oznacza godzinę od teraz. Do setcookie() podajemy tekst: (string) zamienia na niego liczbę.',
             sesje: 'session_start() musi być przed wypisywaniem HTML. W linku ?zeruj=1 liczy się obecność parametru zeruj. unset() usuwa zapis licznika, a kolejne linie zaczynają liczenie od 1.'
         };
+        const [snippet, task, expected] = globalThis.PhpBasic[slug];
+        const code = snippet.startsWith('<') ? snippet : '<?php\n' + snippet;
         view.innerHTML = '<section class="lesson-path book-hero" aria-label="Wybrany rozdział">' +
             '<p class="eyebrow">ĆWICZENIA DO GITBOOKA · LEKCJA ' + escape(chapter.number) + '</p>' + heading(chapter.title) +
             '<p>' + escape(chapter.goal) + '</p><div class="actions">' +
             bookExternal(chapter.url,'Otwórz tę lekcję w GitBooku') + bookDownload + '</div></section>' +
-            '<section class="panel reading book-work"><h3>Co robi kod?</h3><p>' + escape(chapter.why) + '</p>' +
+            '<section class="panel reading"><h3>Pierwszy krok</h3><p>Zapisz przykład jako proba.php w htdocs i otwórz localhost/proba.php.</p>' +
+            (chapter.sql && snippet.includes('mysqli_connect') ? '<p>Włącz MySQL i zaimportuj sklep.sql z paczki do phpMyAdmin.</p>' : '') +
+            '<pre><code>' + escape(code) + '</code></pre><p>' + escape(task) + '</p><details><summary>Sprawdź wynik po własnej próbie</summary><p>' + escape(expected) + '</p></details></section>' +
+            '<details class="panel"><summary>Pełny przykład z plikami i dalsze ćwiczenia</summary><section class="reading book-work"><h3>Co robi kod?</h3><p>' + escape(chapter.why) + '</p>' +
             '<div class="first-try"><h3>Pierwsza próba</h3>' +
             '<ol><li><strong>Uruchom:</strong> <code>' + escape(chapter.files[0]) + '</code> przez Apache w folderze ' +
             '<code>htdocs/gitbook-php</code>.' +
@@ -203,8 +205,8 @@
                 optional.map(([id,label]) => '<li>' + (typeof id === 'string' && id.startsWith('https:') ?
                     bookExternal(id,label) : '<a href="' + escape(typeof id === 'number' ? to(id, [17,18].includes(id) ? 'teoria' : 'laboratorium') : id) +
                     '">' + escape(label) + '</a>') + '</li>').join('') + '</ul></details>' : '') +
-            '</section><nav class="previous-next" aria-label="Rozdziały podręcznika"><div><a class="action" href="' +
-            (previous ? bookRoute(previous) : '#podrecznik') + '">' +
+            '</section></details><nav class="previous-next" aria-label="Rozdziały podręcznika"><div><a class="action" href="' +
+            (previous ? bookRoute(previous) : '#start') + '">' +
             (previous ? '← ' + escape(previous.title) : '← Spis tematów') + '</a></div><a class="action primary" href="' +
             (next ? bookRoute(next) : '#warianty') + '">' + (next ? escape(next.title) : 'Powtórka: warianty INF.03') + ' →</a></nav>';
         mountEditor(files, chapter.slug, bookState, () => {
