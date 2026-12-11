@@ -145,3 +145,57 @@
 .display-run code { overflow-wrap:anywhere; }
 .display-run .first-result > summary,.display-code summary { cursor:pointer; }
 #display-run-heading { scroll-margin-top: 6rem; }
+
+/* Dimensions and icon placement follow the JavaScript track; PHP retains its palette. */
+.inf-shell .shell { max-width:1440px; grid-template-columns:285px minmax(0,1fr); align-items:start; gap:20px; padding:24px; }
+.inf-shell .sidebar { padding:20px; top:12px; max-height:calc(100vh - 26px); border-radius:17px; }
+.inf-side-heading { padding:0; }
+.inf-side-heading h2 { font-size:1.15rem; margin:10px 0 4px; }
+.inf-side-heading p { font-size:.85rem; line-height:1.5; }
+.module-group { margin:16px 0; border-radius:12px; }
+.module-group > summary { display:flex; flex-direction:column; gap:2px; padding:13px 30px 13px 13px; font-size:1rem; }
+.module-group > summary small { font-size:.76rem; font-weight:400; }
+.module-group > summary::after { top:13px; right:14px; }
+.module-group .coursemap { margin:0; padding:0 9px 10px; gap:5px; }
+.module-group .coursemap a { display:block; font-size:.85rem; padding:10px; border:1px solid transparent; background:transparent; }
+.module-group .coursemap a[aria-current] { border-color:var(--accent); background:#146c91; font-weight:700; }
+.module-group .coursemap a:hover { border-color:var(--accent); }
+.book-supplement #inf-nav { padding:0 9px 10px; }
+.book-supplement #inf-nav > details { margin:5px 0; }
+.book-supplement #inf-nav > details:last-child { margin-bottom:0; }
+.side-foot { margin-top:20px; border-top:1px solid var(--line); padding-top:12px; }
+.side-foot .inf-side-note { margin:0; }
+.inf-tool-nav { margin:14px 0; }
+.inf-tool-nav a { font-size:.9rem; padding:10px 14px; border-radius:10px; }
+.inf-welcome { padding:24px; border-radius:17px; }
+.inf-welcome ol { gap:12px; margin:22px 0; }
+.inf-welcome li { padding:14px; border-radius:12px; }
+.inf-stage-nav { gap:9px; }
+.inf-stage-nav a { gap:9px; padding:12px 9px; border-radius:11px; }
+.inf-stage-nav .stage-icon { font-size:1.35rem; flex:none; }
+.inf-stage-nav .stage-copy { min-width:0; display:flex; flex-direction:column; line-height:1.35; }
+.inf-stage-nav .stage-copy b { font-size:.85rem; }
+.inf-stage-nav .stage-copy small { display:block; font-size:.7rem; }
+@media(max-width:1100px) { .inf-stage-nav { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:760px) {
+  .inf-welcome { padding:18px; }
+  .inf-welcome ol { grid-template-columns:1fr; gap:8px; }
+  .inf-welcome li { padding:10px 12px; }
+}
+@media(max-width:740px) {
+  .inf-shell .shell { grid-template-columns:minmax(0,1fr); padding:12px; gap:0; }
+  .inf-shell .sidebar { position:static; padding:14px; max-height:none; margin-bottom:15px; overflow:visible; }
+  .inf-shell .mobile-map > summary { display:list-item; cursor:pointer; font-weight:700; }
+  .inf-shell .mobile-map .side-heading h2 { display:none; }
+  .inf-shell .mobile-map .side-heading { margin-top:12px; }
+  .inf-tool-nav a { padding:8px 10px; }
+}
+@media(max-width:420px) {
+  .inf-stage-nav a { padding:9px 6px; }
+  .inf-stage-nav .stage-copy b { font-size:.75rem; }
+  .inf-stage-nav .stage-copy small { font-size:.65rem; }
+}
+/* Keep PHP-specific tools smaller than the shared JavaScript-style actions. */
+.inf-tool-nav a:nth-child(n + 5) { font-size:.82rem; padding-inline:10px; }
+.display-related a { color:#174882; }
+.display-related a:hover { color:#112f62; }

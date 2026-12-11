@@ -30,7 +30,7 @@
     const view = document.getElementById('view');
     const navigation = document.getElementById('course-navigation');
     const mobileNavigation = document.getElementById('navigation');
-    const mobile = matchMedia('(max-width: 690px)');
+    const mobile = matchMedia('(max-width: 740px)');
     let records = {};
     let canSave = true;
     const escape = value => String(value).replace(/[&<>"']/g, symbol => ({
@@ -131,13 +131,22 @@
         if (scroll) document.getElementById('lesson-content').scrollIntoView({block:'start'});
     }
 
+    const bookModules = [...navigation.querySelectorAll('.book-module')];
+    function openBookModule(selected) {
+        for (const entry of bookModules) if (entry !== selected) entry.open = false;
+        selected.open = true;
+    }
+    for (const entry of bookModules) entry.addEventListener('toggle', () => {
+        if (entry.open) openBookModule(entry);
+    });
+
     function render(focus = false) {
         const current = route();
         infUI.select(current.unit,current.page,current.lesson?.id);
         for (const link of navigation.querySelectorAll('.book-module a')) {
             if (current.page === 'podrecznik' && link.hash === location.hash) {
                 link.setAttribute('aria-current', 'page');
-                link.closest('details').open = true;
+                openBookModule(link.closest('details'));
             } else {
                 link.removeAttribute('aria-current');
             }

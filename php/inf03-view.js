@@ -82,8 +82,8 @@ globalThis.PhpInfView = ({view, navigation, book, lessons, bookState, bookStore,
         '<details class="inf-module"'+(i===0?' open':'')+'><summary><span>'+icon+' MODUŁ '+(i+1)+'</span><small>'+e(title)+' · '+list.length+
         (list.length<5?' lekcje':' lekcji')+'</small></summary><div class="inf-coursemap">'+list.map(([slug,label],j)=>
             '<a data-unit="'+slug+'" href="'+to(slug)+'">'+String(j+1).padStart(2,'0')+' · '+e(label)+'</a>').join('')+'</div></details>').join('');
-    for(const entry of navigation.querySelectorAll('.inf-module'))entry.addEventListener('toggle',()=>{
-        if(entry.open)for(const peer of navigation.querySelectorAll('.inf-module[open]'))if(peer!==entry)peer.open=false;
+    for(const entry of navigation.querySelectorAll('#inf-nav .inf-module'))entry.addEventListener('toggle',()=>{
+        if(entry.open)for(const peer of navigation.querySelectorAll('#inf-nav .inf-module[open]'))if(peer!==entry)peer.open=false;
     });
     function update(){
         document.getElementById('completed-count').textContent=units.filter(u=>done(u)===4).length+' / '+units.length;
@@ -93,13 +93,18 @@ globalThis.PhpInfView = ({view, navigation, book, lessons, bookState, bookStore,
     }
     function select(unit,page,legacy){
         for(const link of navigation.querySelectorAll('[data-unit]')){
-            if(unit?.slug===link.dataset.unit){link.setAttribute('aria-current','page');link.closest('details').open=true;}
+            if(unit?.slug===link.dataset.unit){
+                link.setAttribute('aria-current','page');
+                link.closest('details').open=true;
+                link.closest('.book-supplement').open=true;
+            }
             else link.removeAttribute('aria-current');
         }
         for(const link of document.querySelectorAll('.inf-tool-nav a')){
             const key=link.hash.slice(1);
             const active=key==='start'?['start','kurs','podrecznik'].includes(page)||Boolean(legacy&&![15,16].includes(legacy)):
-                key==='egzamin'?['egzamin','warianty','przyklady'].includes(page)||[15,16].includes(legacy):key===page;
+                key==='egzamin'?['egzamin','warianty','przyklady'].includes(page)||legacy===16:
+                key==='lekcja-15/laboratorium'?legacy===15:key===page;
             if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
         }
     }
@@ -277,7 +282,7 @@ globalThis.PhpInfView = ({view, navigation, book, lessons, bookState, bookStore,
             (u.index+1)+' · LEKCJA '+(index+1)+'</p>'+heading(u.title)+'<p>'+e(s.goal)+'</p></div><div class="inf-progress">'+progressHTML(u)+
             '</div></div><nav class="inf-stage-nav" aria-label="Etapy bieżącej lekcji">'+stages.map(([key,icon,label,sub],i)=>
             '<a href="'+to(u.slug,key)+'" data-inf-stage="'+key+'" data-complete="'+Boolean(state(u.slug)[key])+'"'+
-            (key===stage?' aria-current="page"':'')+'><span aria-hidden="true">'+icon+'</span><span><b>'+(i+1)+'. '+label+
+            (key===stage?' aria-current="page"':'')+'><span class="stage-icon" aria-hidden="true">'+icon+'</span><span class="stage-copy"><b>'+(i+1)+'. '+label+
             '</b><small>'+sub+'</small></span></a>').join('')+'</nav></section><section class="panel inf-unit-panel" aria-label="Treść lekcji">'+
             '<p class="inf-pill">ETAP '+(stageIndex+1)+' · '+stages[stageIndex][2].toUpperCase()+'</p><div id="inf-stage-body"></div><div class="inf-controls">'+
             (stage!=='quiz'?'<label><input id="inf-mark" type="checkbox"'+(state(u.slug)[stage]?' checked':'')+'> '+
