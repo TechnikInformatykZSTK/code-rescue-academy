@@ -26,20 +26,21 @@
 
     // Put the shared actions above the map as well as above the lesson, including on mobile.
     const shell = home.closest('.shell');
-    tools.classList.add('cr-js-tools');
+    shell.classList.add('cr-course-shell');
+    tools.classList.add('cr-top-nav');
+    for (const [tool,key] of Object.entries({course:'lesson',repair:'repair',skills:'skills',exam:'exam'})) {
+        const button = tools.querySelector('[data-tool="'+tool+'"]');
+        if (button) button.dataset.courseNav = key;
+    }
     tools.setAttribute('role','navigation');
     tools.setAttribute('aria-label','Główna nawigacja kursu JavaScript');
     shell.prepend(tools);
     const css = document.createElement('style');
-    css.textContent = `.cr-js-tools{grid-column:1/-1;margin:0;align-items:center}
-      .cr-js-tools a{font:inherit;text-decoration:none;padding:10px 14px}
-      .cr-js-tools a.active{background:#146c91;color:#fff}
-      .cr-intro-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    css.textContent = `.cr-intro-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
       .cr-intro-actions a{display:inline-block;text-decoration:none}
       .cr-warmup-intro{border:1px solid var(--line);border-radius:11px;padding:12px 14px;margin:12px 0 16px;background:var(--panel2)}
       .cr-warmup-intro>summary{cursor:pointer;font-weight:700}
-      .cr-warmup-intro>p{margin:8px 0 0;color:var(--muted)}
-      @media(max-width:740px){.cr-js-tools{margin-bottom:14px}.cr-js-tools a,.cr-js-tools button{padding:7px 9px;font-size:.86rem}}`;
+      .cr-warmup-intro>p{margin:8px 0 0;color:var(--muted)}`;
     document.head.append(css);
 
     home.querySelector('rescue-practice')?.remove();
@@ -59,9 +60,26 @@
 
     const intro = document.createElement('a');
     intro.className = 'btn';
+    intro.dataset.courseNav = 'intro';
     intro.href = location.pathname + location.search;
     intro.textContent = '👋 Wprowadzenie';
     tools.prepend(intro);
+    const sidebar = shell.querySelector('.sidebar');
+    const map = document.createElement('details');
+    map.className = 'cr-mobile-map';
+    const mapToggle = document.createElement('summary');
+    mapToggle.innerHTML = '<span aria-hidden="true">📚</span> Mapa kursu';
+    map.append(mapToggle,...sidebar.childNodes);
+    sidebar.append(map);
+    const narrow = matchMedia('(max-width: 740px)');
+    const syncMap = () => { map.open = !narrow.matches; };
+    syncMap();
+    narrow.addEventListener('change',syncMap);
+    choose.addEventListener('click',()=>{ map.open = true; },true);
+    map.addEventListener('click',event=>{
+        if (narrow.matches && event.target.closest('.coursemap a')) map.open = false;
+    });
+
     const guide = document.getElementById('crStudentGuide');
     const isLesson = /^#lekcja(?:[1-9]|[12][0-9]|3[0-4])$/.test(location.hash);
     const setIntro = on => {
@@ -72,8 +90,11 @@
         if (badges) badges.hidden = on;
         if (on) intro.setAttribute('aria-current','page');
         else intro.removeAttribute('aria-current');
+        for (const button of tools.querySelectorAll('button[data-tool]')) {
+            if (!on && button.classList.contains('active')) button.setAttribute('aria-current','page');
+            else button.removeAttribute('aria-current');
+        }
     };
-    setIntro(!isLesson);
     if (!isLesson) {
         crTool('intro');
         document.title = 'CODE RESCUE Academy – Wprowadzenie do JavaScriptu';
@@ -84,6 +105,7 @@
         if (module) module.open = true;
         current?.setAttribute('aria-current','page');
     }
+    setIntro(!isLesson);
     const lessonButton = document.getElementById('tool-course');
     lessonButton.addEventListener('click',event=>{
         if (!isLesson) {

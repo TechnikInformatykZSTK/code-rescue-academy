@@ -100,12 +100,14 @@ globalThis.PhpInfView = ({view, navigation, book, lessons, bookState, bookStore,
             }
             else link.removeAttribute('aria-current');
         }
-        for(const link of document.querySelectorAll('.inf-tool-nav a')){
-            const key=link.hash.slice(1);
-            const active=key==='start'?['start','kurs','podrecznik'].includes(page)||Boolean(legacy&&![15,16].includes(legacy)):
-                key==='egzamin'?['egzamin','warianty','przyklady'].includes(page)||legacy===16:
-                key==='lekcja-15/laboratorium'?legacy===15:key===page;
-            if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
+        const lesson = ['kurs','podrecznik'].includes(page) || Boolean(legacy && ![15,16].includes(legacy));
+        const active = lesson ? 'lesson' : page==='start' ? 'intro' :
+            legacy===15 ? 'repair' : page==='postepy' ? 'skills' :
+            (legacy===16 || ['egzamin','warianty','przyklady'].includes(page)) ? 'exam' :
+            page==='wyswietlanie' ? 'display' : page==='slownik' ? 'glossary' : null;
+        for(const link of document.querySelectorAll('.cr-top-nav a')){
+            if(lesson && link.dataset.courseNav==='lesson')link.href=location.hash;
+            if(link.dataset.courseNav===active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
         }
     }
     function resume(){
