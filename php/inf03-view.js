@@ -98,7 +98,7 @@ globalThis.PhpInfView = ({view, navigation, book, lessons, bookState, bookStore,
         }
         for(const link of document.querySelectorAll('.inf-tool-nav a')){
             const key=link.hash.slice(1);
-            const active=key==='start'?['start','kurs'].includes(page)||Boolean(legacy&&![15,16].includes(legacy)):
+            const active=key==='start'?['start','kurs','podrecznik'].includes(page)||Boolean(legacy&&![15,16].includes(legacy)):
                 key==='egzamin'?['egzamin','warianty','przyklady'].includes(page)||[15,16].includes(legacy):key===page;
             if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
         }

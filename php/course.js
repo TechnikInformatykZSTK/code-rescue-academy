@@ -13,6 +13,7 @@
         podrecznik: 'Ćwiczenie z GitBooka', kurs:'Lekcja PHP', slownik:'Słownik INF.03', egzamin:'Egzamin próbny INF.03',
         start: 'Start PHP',
         przyklady: 'Przykłady INF.03',
+        wyswietlanie: 'Wyświetlanie danych na stronie',
         warianty: 'Warianty egzaminacyjne PHP',
         postepy: 'Postępy PHP',
         materialy: 'Materiały PHP'
@@ -105,6 +106,8 @@
 
     const infUI = globalThis.PhpInfView({view,navigation,book,lessons,bookState,bookStore,mountEditor,escape});
 
+    const displayUI = globalThis.PhpDisplayView({view,escape});
+
     function route() {
         const hash = location.hash.slice(1);
         const [page, exampleId, section, fragment] = hash.split('/');
@@ -147,6 +150,7 @@
         else if (current.page==='egzamin') infUI.showExam();
         else if (current.page === 'podrecznik') showBook(current.exampleId);
         else if (current.page === 'przyklady') showPractice(current.exampleId);
+        else if (current.page === 'wyswietlanie') displayUI.show(current.exampleId);
         else if (current.page === 'warianty') showExamVariants(current.exampleId);
         else if (current.page === 'postepy') showProgress();
         else if (current.page === 'materialy') showMaterials();
@@ -171,7 +175,7 @@
         escape(label) + ' ↗</a>';
     const bookDownload = '<a class="action" href="' + bookPack + '" download>Pobierz pliki i bazy ZIP</a>';
 
-    // Retained for direct links to three older exercises and their saved drafts.
+    // Main path follows the order of the user’s GitBook chapters.
     function showBook(slug) {
         const chapter = book.chapters.find(entry => entry.slug === slug);
         const position = book.chapters.indexOf(chapter);
@@ -194,6 +198,7 @@
             '<p class="eyebrow">ĆWICZENIA DO GITBOOKA · LEKCJA ' + escape(chapter.number) + '</p>' + heading(chapter.title) +
             '<p>' + escape(chapter.goal) + '</p><div class="actions">' +
             bookExternal(chapter.url,'Otwórz tę lekcję w GitBooku') + bookDownload + '</div></section>' +
+            displayUI.related(slug) +
             '<section class="panel reading"><h3>Pierwszy krok</h3><p>Zapisz przykład jako proba.php w htdocs i otwórz localhost/proba.php.</p>' +
             (chapter.sql && snippet.includes('mysqli_connect') ? '<p>Włącz MySQL i zaimportuj sklep.sql z paczki do phpMyAdmin.</p>' : '') +
             '<pre><code class="language-php">' + escape(code) + '</code></pre><p>' + escape(task) + '</p><details><summary>Sprawdź wynik po własnej próbie</summary><p>' + escape(expected) + '</p></details></section>' +
@@ -623,7 +628,7 @@
         const archive = '<a class="action" href="Przyklady_PHP_INF03.zip" download>Pobierz pliki przykładów (ZIP)</a>';
         if (!selected) {
             view.innerHTML = '<section class="panel" aria-labelledby="view-heading">' + heading('Przykłady INF.03') +
-                '<p>Cztery autorskie zadania w stylu części praktycznej. Zacznij od polecenia, a po próbie porównaj swoją pracę z oczekiwanym wynikiem i rozwiązaniem.</p>' +
+                '<p><a href="#wyswietlanie">Szukasz sposobu na pokazanie danych w HTML? Wybierz efekt: lista, tabela, formularz lub zdjęcie.</a></p><p>Cztery autorskie zadania w stylu części praktycznej. Zacznij od polecenia, a po próbie porównaj swoją pracę z oczekiwanym wynikiem i rozwiązaniem.</p>' +
                 '<p class="muted">Cztery przykłady egzaminacyjne korzystają z bazy <code>pracownia_php</code>. W każdym pliku pokazano pełne połączenie z bazą. Paczkę rozpakuj w <code>htdocs</code> i uruchamiaj przez <code>localhost</code>.</p>' +
                 cardsFor(practice.filter(example=>!example.bonus)) + '<h3>Krótkie przykłady dodatkowe: tekst w HTML, sesje i ciasteczka</h3>' +
                 cardsFor(practice.filter(example=>example.bonus)) + '<div class="actions">' + archive +

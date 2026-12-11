@@ -22,3 +22,7 @@ W laboratorium ścieżka zapisu i adres localhost zmieniają się razem z plikie
 ## Publikacja
 
 Moduł działa w istniejącej ścieżce `php/`. Przed publikacją przetestuj ekran startowy, wszystkie cztery zakładki, słownik, egzamin, import i eksport. Nie nadpisuj kodu ścieżki JavaScript w głównym `index.html`.
+
+### Wyświetlanie danych według efektu
+
+Menu „Wyświetlanie danych” prowadzi od polecenia do podglądu wyniku i kompletnego kodu: lista, tabela, cztery zapisy tekstu, dwa bloki z jednego SELECT, wybór produktu, filtrowanie i zdjęcie z odnośnikiem do szczegółów. Przykłady są dostępne także z lekcji. Katalog `gitbook-php/09-warianty` dodano do istniejącego ZIP-a, bez zmieniania pozostałych skryptów i baz. Do przykładu z aktorami wykorzystano istniejący katalog `11-kino`. Podgląd na GitHub Pages jest ilustracją wyniku, a pobrany kod wykonuje się w XAMPP.

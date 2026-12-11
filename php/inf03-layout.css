@@ -119,3 +119,29 @@
 .editor-original { border-top:1px solid var(--line); padding-top:9px; }
 .editor-original pre { overflow:auto; background:#0c1a2a; padding:10px; }
 @media(max-width:1050px){ .inf-workspace-steps { grid-template-areas:"trial" "result" "editor"; } }
+
+/* Browse by the result the student is asked to produce. */
+.display-group { margin-block: 1rem; }
+.display-grid,.display-first { display:grid; gap: .85rem; grid-template-columns: repeat(auto-fit,minmax(min(100%,15rem),1fr)); }
+.display-grid { margin-top:.85rem; }
+.display-card { display:grid; gap:.3rem; padding:.9rem 1rem; border:1px solid #c8d7f0; border-radius:.85rem; background:#f6f9ff; color:#173361; text-decoration:none; }
+.display-card:hover { border-color:#346bd1; background:#e9f1ff; }
+.display-card span,.display-related p { font-size:.92rem; }
+.display-related { margin-block: 1rem; padding:.8rem 1rem; border:1px solid #c8d7f0; border-left:.25rem solid #346bd1; border-radius:.65rem; background:#f6f9ff; color:#173361; }
+.display-related p,.display-related ul { margin:.3rem 0 0; }
+.display-first { align-items:start; }
+.display-trace code { display:inline-block; margin-bottom:.15rem; overflow-wrap:anywhere; }
+.display-trace li span { display:block; margin-bottom:.65rem; }
+.display-preview { margin:0; border:1px solid #c8d7f0; border-radius:.8rem; overflow:hidden; background:#fff; color:#17243a; }
+.display-preview figcaption { background:#eaf1ff; font-weight:700; padding:.65rem .85rem; }
+.display-sample { padding:.85rem; }
+.display-sample :last-child { margin-bottom:0; }
+.display-sample table { width:100%; min-width:0; font-size:.9rem; }
+.display-sample th,.display-sample td { padding:.4rem; }
+.display-sample select { margin-left:.4rem; padding:.3rem; max-width:100%; color:#233b5d; }
+.display-actors { padding:0; list-style:none; margin:0; }
+.display-actors li { display:flex; gap:.5rem; align-items:center; padding:.35rem 0; }
+.display-code details,.display-run details { margin:.65rem 0; }
+.display-run code { overflow-wrap:anywhere; }
+.display-run .first-result > summary,.display-code summary { cursor:pointer; }
+#display-run-heading { scroll-margin-top: 6rem; }

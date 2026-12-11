@@ -22,6 +22,8 @@
     <script defer src="inf03-lab-flow.js"></script>
     <script defer src="inf03-view.js"></script>
     <script defer src="basic-steps.js"></script>
+    <script defer src="display-patterns.js"></script>
+    <script defer src="display-view.js"></script>
     <script defer src="course.js"></script>
 <script defer src="../warmup.js"></script></head>
 <body class="inf-shell">
@@ -38,7 +40,7 @@
             <details class="mobile-map" id="navigation" open>
                 <summary>Plan kursu PHP</summary>
                 <nav aria-label="Plan kursu PHP" id="course-navigation">
-                    <div class="inf-side-heading"><span class="inf-pill">NAWIGACJA</span><h2>Mapa kursu</h2><p>Wybierz moduł, potem lekcję.</p></div>
+                    <div class="inf-side-heading"><span class="inf-pill">NAWIGACJA</span><h2>Mapa kursu</h2><p>Ucz się po kolei albo wybierz konkretny efekt na stronie.</p></div>
                     <details class="inf-module book-module" open><summary>Podstawy PHP<small>5 lekcji</small></summary><div class="inf-coursemap"><a href="#podrecznik/start">Lekcja 1 · Wprowadzenie do PHP</a>
 <a href="#podrecznik/zmienne">Lekcja 2 · Zmienne i typy danych</a>
 <a href="#podrecznik/petle">Lekcja 3 · Pętle w PHP</a>
@@ -47,12 +49,12 @@
 <details class="inf-module book-module"><summary>MySQL i formularze<small>3 lekcje</small></summary><div class="inf-coursemap"><a href="#podrecznik/polaczenie">Lekcja 6 · Połączenie z MySQL</a>
 <a href="#podrecznik/select">Lekcja 7 · Wysyłanie zapytań SQL do bazy danych</a>
 <a href="#podrecznik/formularze">Lekcja 8 · Formularze w PHP</a></div></details>
-<details class="inf-module book-module"><summary>Listy, tabele i modyfikacja danych<small>6 lekcji</small></summary><div class="inf-coursemap"><a href="#podrecznik/wyswietlanie">Lekcja 9 · Wyświetlanie danych w liście PHP</a>
-<a href="#podrecznik/lista">Lekcja 9 · Lista w PHP</a>
-<a href="#podrecznik/tabela">Lekcja 10 · Tabela w PHP</a>
-<a href="#podrecznik/echo">Lekcja 11 · Wyświetlanie z tablic w echo</a>
-<a href="#podrecznik/modyfikacja">Lekcja 10 · Modyfikacja danych w MySQL – INSERT, UPDATE, DELETE</a>
-<a href="#podrecznik/aktorzy">Lekcja 11 · Dynamiczna lista, odnośniki (GET) i obrazy z bazy danych</a></div></details>
+<details class="inf-module book-module"><summary>Listy, tabele i modyfikacja danych<small>6 lekcji</small></summary><div class="inf-coursemap"><a href="#podrecznik/wyswietlanie">Dane z bazy → HTML</a>
+<a href="#podrecznik/lista">Lista wypunktowana</a>
+<a href="#podrecznik/tabela">Tabela HTML</a>
+<a href="#podrecznik/echo">Tekst z tablicy: cztery zapisy</a>
+<a href="#podrecznik/modyfikacja">Zmiana danych: INSERT, UPDATE, DELETE</a>
+<a href="#podrecznik/aktorzy">Zdjęcia i odnośniki do szczegółów</a></div></details>
 <details class="inf-module book-module"><summary>Ciasteczka i sesje<small>2 lekcje</small></summary><div class="inf-coursemap"><a href="#podrecznik/ciasteczka">Lekcja 12 · Ciasteczka w PHP</a>
 <a href="#podrecznik/sesje">Lekcja 13 · Sesje w PHP</a></div></details><details><summary>Dodatkowe ćwiczenia i powtórki</summary><div id="inf-nav"></div></details>
                     <p class="inf-side-note">Szkice i postępy zostają w tej przeglądarce.</p>
@@ -61,7 +63,7 @@
         </aside>
         <main id="lesson-content" tabindex="-1">
             <nav class="inf-tool-nav" aria-label="Narzędzia kursu">
-                <a href="#start">📚 Lekcja</a><a href="#slownik">🔎 Słownik INF.03</a>
+                <a href="#start">📚 Start PHP</a><a href="#wyswietlanie">🧩 Wyświetlanie danych</a><a href="#slownik">🔎 Słownik INF.03</a>
                 <a href="#postepy">📊 Mapa kompetencji</a><a href="#egzamin">📝 Egzamin próbny INF.03</a>
             </nav>
             <div id="view"></div>
@@ -69,7 +71,7 @@
         </main>
     </div>
     <template id="course-start">
-        <section class="inf-welcome"><h1 id="view-heading" tabindex="-1">PHP krok po kroku z GitBookiem</h1><p>W każdym rozdziale uruchom jeden krótki skrypt, zmień wskazaną linię i sprawdź wynik. Pełne przykłady możesz rozwinąć po pierwszej próbie.</p><a class="action primary" href="#podrecznik/start">Rozpocznij lekcję 1</a></section>
+        <section class="inf-welcome"><h1 id="view-heading" tabindex="-1">PHP krok po kroku z GitBookiem</h1><p>W każdym rozdziale uruchom jeden krótki skrypt, zmień wskazaną linię i sprawdź wynik. Pełne przykłady możesz rozwinąć po pierwszej próbie.</p><div class="actions"><a class="action primary" href="#podrecznik/start">Rozpocznij lekcję 1</a><a class="action" href="#wyswietlanie">Znajdź przykład wyświetlania</a></div></section>
         <section class="panel inf-start-note" aria-labelledby="php-material">
             <h2 id="php-material">Zanim uruchomisz PHP</h2>
             <p>Teorię i quiz możesz przejrzeć na telefonie. Kod uruchomisz na komputerze z XAMPP. Kurs nie wykonuje PHP w przeglądarce.</p>
