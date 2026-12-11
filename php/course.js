@@ -131,6 +131,14 @@
     function render(focus = false) {
         const current = route();
         infUI.select(current.unit,current.page,current.lesson?.id);
+        for (const link of navigation.querySelectorAll('.book-module a')) {
+            if (current.page === 'podrecznik' && link.hash === location.hash) {
+                link.setAttribute('aria-current', 'page');
+                link.closest('details').open = true;
+            } else {
+                link.removeAttribute('aria-current');
+            }
+        }
         if (current.page === 'start') {
             view.replaceChildren(document.getElementById('course-start').content.cloneNode(true));
             infUI.resume();
@@ -188,7 +196,7 @@
             bookExternal(chapter.url,'Otwórz tę lekcję w GitBooku') + bookDownload + '</div></section>' +
             '<section class="panel reading"><h3>Pierwszy krok</h3><p>Zapisz przykład jako proba.php w htdocs i otwórz localhost/proba.php.</p>' +
             (chapter.sql && snippet.includes('mysqli_connect') ? '<p>Włącz MySQL i zaimportuj sklep.sql z paczki do phpMyAdmin.</p>' : '') +
-            '<pre><code>' + escape(code) + '</code></pre><p>' + escape(task) + '</p><details><summary>Sprawdź wynik po własnej próbie</summary><p>' + escape(expected) + '</p></details></section>' +
+            '<pre><code class="language-php">' + escape(code) + '</code></pre><p>' + escape(task) + '</p><details><summary>Sprawdź wynik po własnej próbie</summary><p>' + escape(expected) + '</p></details></section>' +
             '<details class="panel"><summary>Pełny przykład z plikami i dalsze ćwiczenia</summary><section class="reading book-work"><h3>Co robi kod?</h3><p>' + escape(chapter.why) + '</p>' +
             '<div class="first-try"><h3>Pierwsza próba</h3>' +
             '<ol><li><strong>Uruchom:</strong> <code>' + escape(chapter.files[0]) + '</code> przez Apache w folderze ' +
