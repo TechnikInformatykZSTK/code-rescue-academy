@@ -35,19 +35,10 @@
         <a class="inf-pill" href="#postepy" aria-label="Mapa kompetencji"><span id="completed-count">0 / 15</span> lekcji</a>
         <nav class="cr-course-switcher" aria-label="Wybór kursu"><a href="../index.html">JavaScript</a><a href="index.html" aria-current="page">PHP</a></nav>
     </header>
-    <div class="shell cr-course-shell">
-        <nav class="inf-tool-nav cr-top-nav" aria-label="Główna nawigacja kursu PHP">
-            <a href="#start" data-course-nav="intro"><span aria-hidden="true">👋</span> Wprowadzenie</a>
-            <a href="#podrecznik/start" data-course-nav="lesson"><span aria-hidden="true">📚</span> Lekcja</a>
-            <a href="#lekcja-15/laboratorium" data-course-nav="repair"><span aria-hidden="true">🛠</span> Napraw kod</a>
-            <a href="#postepy" data-course-nav="skills"><span aria-hidden="true">📊</span> Mapa kompetencji</a>
-            <a href="#egzamin" data-course-nav="exam"><span aria-hidden="true">📝</span> Egzamin próbny INF.03</a>
-            <a href="#wyswietlanie" data-course-nav="display"><span aria-hidden="true">🧩</span> Wyświetlanie danych</a>
-            <a href="#slownik" data-course-nav="glossary"><span aria-hidden="true">🔎</span> Słownik INF.03</a>
-        </nav>
+    <div class="shell">
         <aside class="sidebar">
-            <details class="mobile-map cr-mobile-map" id="navigation" open>
-                <summary><span aria-hidden="true">📚</span> Mapa kursu</summary>
+            <details class="mobile-map" id="navigation" open>
+                <summary><span aria-hidden="true">📚</span> Mapa kursu PHP</summary>
                 <div role="navigation" aria-label="Plan kursu PHP" id="course-navigation">
                     <div class="inf-side-heading side-heading"><span class="inf-pill">NAWIGACJA</span><h2>Mapa kursu</h2><p>Rozwiń wybrany moduł, aby zobaczyć lekcje. Otwarty pozostaje jeden moduł naraz.</p></div>
                     <details class="inf-module book-module module-group" id="book-module-1" name="php-main-module" open>
@@ -95,6 +86,14 @@
             </details>
         </aside>
         <main class="main" id="lesson-content" tabindex="-1">
+            <nav class="inf-tool-nav" aria-label="Narzędzia kursu">
+                <a href="#start"><span aria-hidden="true">📚</span> Lekcja</a>
+                <a href="#lekcja-15/laboratorium"><span aria-hidden="true">🛠</span> Napraw kod</a>
+                <a href="#postepy"><span aria-hidden="true">📊</span> Mapa kompetencji</a>
+                <a href="#egzamin"><span aria-hidden="true">📝</span> Egzamin próbny INF.03</a>
+                <a href="#wyswietlanie"><span aria-hidden="true">🧩</span> Wyświetlanie danych</a>
+                <a href="#slownik"><span aria-hidden="true">🔎</span> Słownik INF.03</a>
+            </nav>
             <div id="view"></div>
             <noscript>Włącz JavaScript w przeglądarce, aby wyświetlić lekcje, quizy i postępy.</noscript>
         </main>
