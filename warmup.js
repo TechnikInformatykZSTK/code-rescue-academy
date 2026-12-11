@@ -17,35 +17,141 @@
  ['Pętla','let suma = 0;\nfor (let i = 1; i <= 3; i++) {\n    suma += i;\n}', 'Ile wynosi suma po pętli?', '6','Zapisz kolejne wartości i na kartce.','Dodajesz 1, potem 2, potem 3. Oblicz wynik dla i <= 4.'],
  ['Kliknięcie','let licznik = 0;\nprzycisk.onclick = function () {\n    licznik++;\n    wynik.textContent = licznik;\n};','Co pokaże wynik po dwóch kliknięciach?', '2','Każde kliknięcie zwiększa licznik o jeden.','Po pierwszym kliknięciu widzisz 1, po drugim 2. Zmień przyrost na dwa.']
  ];
+ const lessonWarmups = new Map([[1,0],[3,1],[7,2],[6,3],[8,4],[16,5]]);
+
+ function setupJavaScriptIntro() {
+    const home = document.querySelector('.cr-welcome');
+    const tools = document.querySelector('.tool-nav');
+    if (!home || !tools || typeof crTool !== 'function') return; // Not the PHP track.
+
+    // Put the shared actions above the map as well as above the lesson, including on mobile.
+    const shell = home.closest('.shell');
+    tools.classList.add('cr-js-tools');
+    tools.setAttribute('role','navigation');
+    tools.setAttribute('aria-label','Główna nawigacja kursu JavaScript');
+    shell.prepend(tools);
+    const css = document.createElement('style');
+    css.textContent = `.cr-js-tools{grid-column:1/-1;margin:0;align-items:center}
+      .cr-js-tools a{font:inherit;text-decoration:none;padding:10px 14px}
+      .cr-js-tools a.active{background:#146c91;color:#fff}
+      .cr-intro-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+      .cr-intro-actions a{display:inline-block;text-decoration:none}
+      .cr-warmup-intro{border:1px solid var(--line);border-radius:11px;padding:12px 14px;margin:12px 0 16px;background:var(--panel2)}
+      .cr-warmup-intro>summary{cursor:pointer;font-weight:700}
+      .cr-warmup-intro>p{margin:8px 0 0;color:var(--muted)}
+      @media(max-width:740px){.cr-js-tools{margin-bottom:14px}.cr-js-tools a,.cr-js-tools button{padding:7px 9px;font-size:.86rem}}`;
+    document.head.append(css);
+
+    home.querySelector('rescue-practice')?.remove();
+    const title = home.querySelector('h2');
+    title.textContent = 'Wprowadzenie do kursu JavaScript';
+    home.querySelector('p').textContent = 'Zaczniesz od pierwszych skryptów, a potem przećwiczysz formularze i reakcje strony na kliknięcia. Nie musisz nic instalować. Przykłady z laboratorium uruchomisz tutaj, w przeglądarce.';
+    const start = document.createElement('a');
+    start.className = 'btn primary';
+    start.href = '#lekcja1';
+    start.textContent = 'Zacznij od lekcji 1';
+    const choose = document.getElementById('crChooseLesson');
+    const actions = document.createElement('div');
+    actions.className = 'cr-intro-actions';
+    choose.before(actions);
+    actions.append(start, choose, home.querySelector('.cr-php-entry'));
+    home.querySelector('.cr-welcome-tip').textContent = 'Najpierw spróbuj przewidzieć wynik. W lekcjach z rozgrzewką znajdziesz jedno krótkie pytanie przed teorią. Możesz je pominąć i od razu czytać dalej.';
+
+    const intro = document.createElement('a');
+    intro.className = 'btn';
+    intro.href = location.pathname + location.search;
+    intro.textContent = '👋 Wprowadzenie';
+    tools.prepend(intro);
+    const guide = document.getElementById('crStudentGuide');
+    const isLesson = /^#lekcja(?:[1-9]|[12][0-9]|3[0-4])$/.test(location.hash);
+    const setIntro = on => {
+        home.classList.toggle('hidden',!on);
+        guide.classList.toggle('hidden',!on);
+        intro.classList.toggle('active',on);
+        const badges = document.getElementById('stage')?.parentElement;
+        if (badges) badges.hidden = on;
+        if (on) intro.setAttribute('aria-current','page');
+        else intro.removeAttribute('aria-current');
+    };
+    setIntro(!isLesson);
+    if (!isLesson) {
+        crTool('intro');
+        document.title = 'CODE RESCUE Academy – Wprowadzenie do JavaScriptu';
+        document.querySelector('header small').textContent = 'JavaScript · kurs krok po kroku · INF.03';
+    } else {
+        const current = document.getElementById('go'+lessonNumber);
+        const module = current?.closest('.module-group');
+        if (module) module.open = true;
+        current?.setAttribute('aria-current','page');
+    }
+    const lessonButton = document.getElementById('tool-course');
+    lessonButton.addEventListener('click',event=>{
+        if (!isLesson) {
+            event.stopImmediatePropagation();
+            location.hash = 'lekcja1';
+        }
+    },true);
+    for (const button of tools.querySelectorAll('button[data-tool]')) {
+        button.addEventListener('click',()=>{
+            setIntro(false);
+            if (button.dataset.tool==='course') return;
+            // Keep the selected tool's controls in reach without jumping into a hidden lesson.
+            document.getElementById('toolPanel-'+button.dataset.tool)?.querySelector('h2')?.scrollIntoView({block:'nearest'});
+        });
+    }
+
+    if (lessonWarmups.has(lessonNumber)) {
+        const box = document.createElement('details');
+        box.className = 'cr-warmup-intro';
+        const label = document.createElement('summary');
+        label.textContent = '💡 Wprowadzenie do lekcji: krótka rozgrzewka';
+        const prompt = document.createElement('p');
+        prompt.textContent = 'Spróbuj przewidzieć wynik. To próba bez punktów; możesz od razu przejść do teorii poniżej.';
+        const exercise = document.createElement('rescue-practice');
+        exercise.setAttribute('lesson',String(lessonNumber));
+        box.append(label,prompt,exercise);
+        document.getElementById('chapterTabs').before(box);
+    }
+ }
+
  customElements.define('rescue-practice',class extends HTMLElement {
  connectedCallback(){
  if(this.shadowRoot)return;
  const root=this.attachShadow({mode:'open'});
- const tasks=this.hasAttribute('php')?php:js;
+ const single=this.hasAttribute('lesson');
+ const taskIndex=lessonWarmups.get(Number(this.getAttribute('lesson')));
+ if(single && taskIndex===undefined)return;
+ const tasks=single?[js[taskIndex]]:this.hasAttribute('php')?php:js;
  const solved=new Set();
  root.innerHTML=`<style>:host{display:block;margin:16px 0;color:#edf6ff;text-align:left;font:16px/1.5 system-ui;min-width:0}section{background:#102238;border:1px solid #416079;border-radius:16px;padding:clamp(14px,3vw,26px)}small,a{color:#7eead6}h3{margin:8px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#071424;padding:16px;border-radius:10px;color:#ffe1a0;font:15px/1.65 monospace}button,input,select{font:inherit;padding:9px 12px;border-radius:8px;border:1px solid #688499;max-width:100%;box-sizing:border-box;margin:5px 4px 5px 0}button,select{background:#203951;color:white;cursor:pointer}button[type=submit]{background:#71ead1;color:#082338;font-weight:bold}label,small{display:block}progress{accent-color:#42dfbd;width:100%}a{display:inline-block;margin:8px}</style>
  <section><small>ROZGRZEWKA · Przewidź wynik</small><h3>Spróbuj bez podglądania</h3><select aria-label="Wybierz ćwiczenie"></select><progress></progress><small id="score"></small><pre></pre><form><label for="answer"></label><input id="answer" autocomplete="off" required><button type="submit">Sprawdź</button><button type="button" id="hint">Wskazówka</button></form><p role="status"></p><button id="next">Dalej →</button><a>Przećwicz w lekcji</a></section>`;
  const get=s=>root.querySelector(s),menu=get('select'),input=get('input'),status=get('[role=status]');
  tasks.forEach(([title],i)=>menu.add(new Option((i+1)+' · '+title,i)));
+ if(single){
+   for(const selector of ['select','progress','#score','#next','section>small:first-child'])get(selector).remove();
+   get('section').style.padding='12px';
+   get('h3').textContent=tasks[0][0];
+ }
  function score(){
+ if(single)return;
  get('progress').max=tasks.length;get('progress').value=solved.size;
  get('#score').textContent='W tej rozgrzewce rozwiązano '+solved.size+' z '+tasks.length;
  }
  function show(){
- const item=tasks[menu.selectedIndex];
+ const item=tasks[single?0:menu.selectedIndex];
  get('pre').textContent=item[1];get('label').textContent=item[2];
  input.value='';status.textContent='';get('a').hidden=!item[6];
  get('a').style.display=item[6]?'inline-block':'none';
  if(item[6])get('a').href='#kurs/'+item[6]+'/teoria';
- get('#next').textContent=menu.selectedIndex===tasks.length-1?'Wróć do początku':'Dalej →';
+ if(!single)get('#next').textContent=menu.selectedIndex===tasks.length-1?'Wróć do początku':'Dalej →';
  score();
  }
  menu.onchange=show;
- get('#next').onclick=()=>{menu.selectedIndex=(menu.selectedIndex+1)%tasks.length;show();input.focus()};
- get('#hint').onclick=()=>{status.textContent=tasks[menu.selectedIndex][4];input.focus()};
+ if(!single)get('#next').onclick=()=>{menu.selectedIndex=(menu.selectedIndex+1)%tasks.length;show();input.focus()};
+ get('#hint').onclick=()=>{status.textContent=tasks[single?0:menu.selectedIndex][4];input.focus()};
  get('form').onsubmit=event=>{
  event.preventDefault();
- const i=menu.selectedIndex,item=tasks[i];
+ const i=single?0:menu.selectedIndex,item=tasks[i];
  if(input.value.trim()===item[3]){
  solved.add(i);score();status.textContent='Dobrze! '+item[5];
  }else{status.textContent='Spróbuj jeszcze raz. '+item[4];input.select()}
@@ -53,4 +159,5 @@
  show();
  }
  });
+ setupJavaScriptIntro();
 })();
